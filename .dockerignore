@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+dist/
+extension/
+companion/
+tests/
+scripts/
+docs/
+.git/
+*.zip
+*.log

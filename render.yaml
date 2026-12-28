@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: aa-1161-twitch-ebs
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: TWITCH_ALLOW_LOCAL_DEV
+        value: "false"
+      - key: TWITCH_EXT_CLIENT_ID
+        sync: false
+      - key: TWITCH_EXT_SECRET
+        sync: false
+      - key: TWITCH_OWNER_USER_ID
+        sync: false

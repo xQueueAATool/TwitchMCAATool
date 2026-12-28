@@ -1,0 +1,2324 @@
+/* ============================================================================
+   Minecraft 1.16.1 All Advancements — Authentic Minecraft GUI Stylesheet
+   Vanilla beveled stone window chrome, protruding Advancements folder tabs,
+   authentic Task/Goal/Challenge PNG frames, XP bar, #8b8b8b inventory slots,
+   and classic purple-bordered Minecraft tooltips (#100010 / #5000ff).
+   ============================================================================ */
+
+@font-face {
+  font-family: 'Minecraft';
+  src: url('../assets/fonts/Monocraft.otf') format('opentype');
+  font-display: swap;
+}
+
+:root {
+  /* Classic Minecraft GUI stone palette */
+  --mc-gui-bg: #c6c6c6;
+  --mc-gui-hi: #ffffff;
+  --mc-gui-lo: #555555;
+  --mc-gui-text: #404040;
+  --mc-gui-tab-inactive: #8b8b8b;
+  --mc-gui-slot: #8b8b8b;
+  --mc-gui-slot-dark: #373737;
+  --mc-gui-slot-light: #ffffff;
+
+  /* Classic Minecraft Button palette */
+  --mc-btn-bg: #747474;
+  --mc-btn-hi: #aaaaaa;
+  --mc-btn-lo: #434343;
+  --mc-btn-hover-bg: #6b78b4;
+  --mc-btn-hover-hi: #9aa8e8;
+  --mc-btn-hover-lo: #3c4678;
+
+  /* Recessed Advancements viewport (dark stone / End sky) */
+  --bg-space: #121214;
+  --bg-inset: #191a1e;
+  --bg-card: #222328;
+
+  /* Classic Minecraft Tooltip palette */
+  --mc-tip-bg: rgba(16, 0, 16, 0.96);
+  --mc-tip-border-inner: #5000ff;
+  --mc-tip-border-outer: #28007f;
+
+  /* Minecraft Chat & XP Colors */
+  --mc-white: #ffffff;
+  --mc-gray: #aaaaaa;
+  --mc-dark-gray: #6b6b6b;
+  --mc-yellow: #ffff55;
+  --mc-gold: #ffaa00;
+  --mc-green: #55ff55;
+  --mc-xp-green: #80ff20;
+  --mc-aqua: #55ffff;
+  --mc-red: #ff5555;
+  --mc-purple: #ff55ff;
+
+  --font-mc: 'Minecraft', 'Consolas', 'Courier New', monospace;
+  --font-ui: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  color: var(--mc-white);
+  font-family: var(--font-mc);
+  font-size: 12px;
+  line-height: 1.35;
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+
+#app-root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body.mode-component {
+  background: transparent;
+}
+
+body.mode-panel,
+body.mode-config {
+  background: #141416;
+}
+
+/* Dark pixelated Minecraft stone / End-sky canvas inside the recessed window */
+.mc-canvas-bg {
+  background-color: #14151a;
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 26px, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1px 1px at 78px 64px, rgba(180, 225, 255, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 148px 34px, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1px 1px at 220px 104px, rgba(255, 235, 175, 0.45), transparent),
+    radial-gradient(1px 1px at 292px 48px, rgba(255, 255, 255, 0.5), transparent),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 320px 180px, 320px 180px, 320px 180px, 320px 180px, 320px 180px, 32px 32px, 32px 32px;
+}
+
+/* ============================================================================
+   Collapsed On-Screen Tab — Styled like an Authentic Minecraft Advancement Toast!
+   ============================================================================ */
+
+.component-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 12px;
+}
+
+.dock-toggle-tab {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 5px;
+  background: rgba(24, 24, 28, 0.84);
+  border: 2px solid #000000;
+  box-shadow:
+    inset 1px 1px 0 #555555,
+    inset -1px -1px 0 #111111,
+    0 3px 10px rgba(0, 0, 0, 0.72);
+  color: var(--mc-white);
+  cursor: pointer;
+  font-family: var(--font-mc);
+  text-align: left;
+  transition: transform 0.1s ease;
+}
+
+.dock-toggle-tab:hover {
+  background: rgba(42, 44, 54, 0.94);
+  box-shadow:
+    inset 1px 1px 0 #7b7b8f,
+    inset -1px -1px 0 #111111,
+    0 4px 12px rgba(0, 0, 0, 0.85);
+  transform: translateY(-1px);
+}
+
+.dock-toggle-tab img,
+.dock-toggle-tab svg {
+  width: 20px;
+  height: 20px;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.toast-text-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  line-height: 1.15;
+}
+
+.toast-top-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  color: var(--mc-yellow);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.toast-bottom-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--mc-white);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.toast-bottom-line .tab-badge-timer {
+  color: var(--mc-xp-green);
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--mc-xp-green);
+  border: 1px solid #000;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.live-dot.paused {
+  background: var(--mc-yellow);
+}
+
+.live-dot.offline {
+  background: #777777;
+}
+
+/* Collapsed Left Stack: Compact Toast + Frameless Floating AATool Mini-HUD */
+.dock-collapsed-stack {
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+}
+
+.dock-collapsed-stack.hidden {
+  display: none;
+}
+
+.dock-toast-row {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.mini-hud-ctrl {
+  padding: 2px 6px;
+  font-size: 8.5px;
+  line-height: 1.25;
+  border-width: 1px;
+  box-shadow: inset 1px 1px 0 var(--mc-btn-hi), inset -1px -1px 0 var(--mc-btn-lo);
+  opacity: 0.9;
+}
+
+.mini-hud-ctrl:hover {
+  opacity: 1;
+}
+
+.mini-hud-dir {
+  padding: 2px 5px;
+}
+
+.icon-btn.active-pin,
+.mc-btn.active-pin {
+  background: #3d7a37;
+  box-shadow: inset 1px 1px 0 #6cc263, inset -1px -1px 0 #1f471b;
+  color: #ffffff;
+}
+
+.pinned-hud-strip {
+  pointer-events: auto;
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.pinned-hud-strip.layout-vertical {
+  flex-direction: column;
+  gap: 6px;
+  max-height: calc(100vh - 76px);
+  overflow-y: auto;
+}
+
+.pinned-hud-strip.layout-horizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.pinned-mini-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 54px;
+  max-width: 72px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--mc-white);
+  cursor: pointer;
+  font-family: var(--font-mc);
+  text-align: center;
+  transition: transform 0.1s ease;
+}
+
+.pinned-mini-tile:hover {
+  background: transparent;
+  transform: translateY(-2px);
+}
+
+.pinned-mini-tile:hover .pinned-mini-label {
+  color: var(--mc-yellow);
+}
+
+.pinned-mini-frame {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  background-image: url('../assets/gui/frame_hud_incomplete.png');
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+}
+
+.pinned-mini-tile.done .pinned-mini-frame {
+  background-image: url('../assets/gui/frame_hud_complete.png');
+  filter: drop-shadow(0 2px 6px rgba(245, 200, 66, 0.55));
+}
+
+.pinned-mini-icon {
+  width: 22px;
+  height: 22px;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.pinned-mini-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  line-height: 1.15;
+}
+
+.pinned-mini-label,
+.pinned-mini-sub {
+  font-size: 8.5px;
+  color: #ffffff;
+  text-shadow:
+    1px 1px 0 #000000,
+    -1px -1px 0 #000000,
+    1px -1px 0 #000000,
+    -1px 1px 0 #000000,
+    0 2px 3px rgba(0, 0, 0, 0.95);
+  white-space: normal;
+  word-wrap: break-word;
+}
+
+.pinned-mini-tile.done .pinned-mini-sub {
+  color: var(--mc-yellow);
+}
+
+/* Pin toggle pill below each Key Pickup tile in Overview */
+.tile-pin-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.pin-toggle-pill {
+  padding: 2px 6px;
+  font-family: var(--font-mc);
+  font-size: 8.5px;
+  background: #3a3c44;
+  border: 1px solid #000;
+  box-shadow: inset 1px 1px 0 #666978;
+  color: #d0d0d0;
+  cursor: pointer;
+}
+
+.pin-toggle-pill:hover {
+  background: var(--mc-btn-hover-bg);
+  color: var(--mc-yellow);
+}
+
+.pin-toggle-pill.pinned {
+  background: #2f692b;
+  box-shadow: inset 1px 1px 0 #6cc263;
+  color: #ffffff;
+}
+
+/* ============================================================================
+   Main Minecraft Advancements Window Chrome + Protruding Top Folder Tabs
+   ============================================================================ */
+
+.mc-window-wrap {
+  pointer-events: auto;
+  width: min(636px, calc(100vw - 24px));
+  height: min(660px, calc(100vh - 20px));
+  display: flex;
+  flex-direction: column;
+}
+
+.mc-window-wrap.hidden {
+  display: none;
+}
+
+.panel-wrap {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #1a1a1d;
+  padding: 4px;
+}
+
+/* Authentic protruding Minecraft Advancements folder tabs along top edge */
+.mc-folder-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding-left: 8px;
+  padding-right: 8px;
+  flex-shrink: 0;
+  z-index: 3;
+}
+
+.mc-folder-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 6px 8px;
+  background: var(--mc-gui-tab-inactive);
+  border: 2px solid #000000;
+  border-bottom: none;
+  box-shadow:
+    inset 2px 2px 0 #b0b0b0,
+    inset -2px 0 0 #555555;
+  color: #e8e8e8;
+  text-shadow: 1px 1px 0 #2b2b2b;
+  font-family: var(--font-mc);
+  font-size: 11px;
+  cursor: pointer;
+  margin-bottom: 0;
+  position: relative;
+}
+
+.mc-folder-tab:hover {
+  background: #a2a2a2;
+  color: var(--mc-yellow);
+}
+
+.mc-folder-tab.active {
+  background: var(--mc-gui-bg);
+  color: #262626;
+  text-shadow: 1px 1px 0 #ededed;
+  box-shadow:
+    inset 3px 3px 0 var(--mc-gui-hi),
+    inset -3px 0 0 var(--mc-gui-lo);
+  padding-bottom: 9px;
+  margin-bottom: -3px;
+  z-index: 5;
+}
+
+.mc-folder-tab img,
+.mc-folder-tab svg {
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+/* The Classic #C6C6C6 Beveled Minecraft Window Frame */
+.mc-window-frame {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--mc-gui-bg);
+  border: 2px solid #000000;
+  box-shadow:
+    inset 3px 3px 0 var(--mc-gui-hi),
+    inset -3px -3px 0 var(--mc-gui-lo),
+    0 14px 36px rgba(0, 0, 0, 0.9);
+  padding: 8px 9px 9px;
+  gap: 7px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Title & Status Header sitting right on the Minecraft stone bezel */
+.mc-window-header {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.header-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mc-title-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.mc-window-title {
+  font-family: var(--font-mc);
+  font-size: 13px;
+  color: #2b2b2b;
+  text-shadow: 1px 1px 0 #ededed;
+  white-space: nowrap;
+}
+
+.refresh-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: #4a4a4a;
+  white-space: nowrap;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Recessed HUD Strip inside Header (IGT Timer, Advancements count, WR Pace, XP Bar) */
+.mc-hud-strip {
+  background: #1c1d21;
+  border: 2px solid #000000;
+  box-shadow:
+    inset 2px 2px 0 #0e0e11,
+    inset -2px -2px 0 #3a3c44;
+  padding: 6px 9px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.header-metrics-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.timer-block {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.timer-igt {
+  font-size: 18px;
+  color: var(--mc-white);
+  text-shadow: 2px 2px 0 #000;
+  letter-spacing: 0.03em;
+}
+
+.timer-igt.completed {
+  color: var(--mc-yellow);
+  text-shadow: 2px 2px 0 #3f3f00;
+}
+
+.timer-sub {
+  font-size: 10.5px;
+  color: var(--mc-gray);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.pace-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pace-pill {
+  font-size: 10.5px;
+  padding: 2px 6px;
+  background: #2b2c32;
+  border: 2px solid #000;
+  box-shadow: inset 1px 1px 0 #484a54, inset -1px -1px 0 #15161a;
+  color: #d4d4d4;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.pace-pill strong {
+  color: var(--mc-yellow);
+}
+
+.pace-pill.ahead strong {
+  color: var(--mc-green);
+}
+
+.pace-pill.behind strong {
+  color: var(--mc-red);
+}
+
+/* Authentic Minecraft XP Progress Bar */
+.xp-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.xp-bar-track {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  border: 2px solid #000000;
+  background-color: #202b18;
+  background-image: url('../assets/gui/bar_experience_inactive_middle.png');
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  image-rendering: pixelated;
+  overflow: hidden;
+}
+
+.xp-bar-fill {
+  height: 100%;
+  background-color: #6ce01b;
+  background-image: url('../assets/gui/bar_experience_active_middle.png');
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  image-rendering: pixelated;
+  transition: width 0.35s ease;
+}
+
+.xp-level-label {
+  font-size: 11px;
+  color: var(--mc-xp-green);
+  text-shadow: 1px 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000, 1px 0 0 #000;
+  white-space: nowrap;
+}
+
+/* ============================================================================
+   Classic Minecraft Stone Buttons
+   ============================================================================ */
+
+.mc-btn,
+.icon-btn,
+.btn-primary,
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 9px;
+  background: var(--mc-btn-bg);
+  border: 2px solid #000000;
+  box-shadow:
+    inset 2px 2px 0 var(--mc-btn-hi),
+    inset -2px -2px 0 var(--mc-btn-lo);
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #262626;
+  font-family: var(--font-mc);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.mc-btn:hover,
+.icon-btn:hover,
+.btn-primary:hover,
+.btn-gold:hover {
+  background: var(--mc-btn-hover-bg);
+  box-shadow:
+    inset 2px 2px 0 var(--mc-btn-hover-hi),
+    inset -2px -2px 0 var(--mc-btn-hover-lo);
+  color: var(--mc-yellow);
+}
+
+.mc-btn:active,
+.icon-btn:active {
+  box-shadow:
+    inset 2px 2px 0 #333333,
+    inset -2px -2px 0 #8a8a8a;
+}
+
+.btn-primary {
+  background: #3d7a37;
+  box-shadow: inset 2px 2px 0 #6cc263, inset -2px -2px 0 #1f471b;
+}
+
+.btn-gold {
+  background: #b87e14;
+  box-shadow: inset 2px 2px 0 #f2c94c, inset -2px -2px 0 #664206;
+}
+
+/* ============================================================================
+   Recessed Inner Advancements Viewport (Classic Minecraft Inset Border!)
+   ============================================================================ */
+
+.mc-viewport-inset {
+  flex: 1;
+  min-height: 0;
+  border: 2px solid #000000;
+  box-shadow:
+    inset 3px 3px 0 #373737,
+    inset -3px -3px 0 #ffffff;
+  padding: 2px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #14151a;
+}
+
+.mc-disclaimer-footer {
+  flex-shrink: 0;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  line-height: 1.2;
+  color: #4a4a4a;
+  padding-top: 1px;
+  user-select: none;
+}
+
+.tracker-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tracker-body::-webkit-scrollbar {
+  width: 10px;
+}
+.tracker-body::-webkit-scrollbar-track {
+  background: #0e0e11;
+  border-left: 2px solid #000;
+}
+.tracker-body::-webkit-scrollbar-thumb {
+  background: #8b8b8b;
+  border: 2px solid #000;
+  box-shadow: inset 2px 2px 0 #c6c6c6, inset -2px -2px 0 #555555;
+}
+.tracker-body::-webkit-scrollbar-thumb:hover {
+  background: #a6a6a6;
+}
+
+/* ============================================================================
+   Section Headers & Sub-Containers inside Viewport
+   ============================================================================ */
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.section-title {
+  font-size: 11.5px;
+  color: var(--mc-yellow);
+  text-shadow: 2px 2px 0 #000;
+  letter-spacing: 0.02em;
+}
+
+.section-counter {
+  font-size: 10.5px;
+  color: var(--mc-gray);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.section-counter strong {
+  color: var(--mc-xp-green);
+}
+
+.mc-subpanel {
+  background: rgba(24, 25, 31, 0.92);
+  border: 2px solid #000000;
+  box-shadow: inset 2px 2px 0 #3b3d47, inset -2px -2px 0 #101116;
+  padding: 8px 9px;
+}
+
+/* ============================================================================
+   Authentic Minecraft Advancement Frames (Task / Goal / Challenge / Stat PNGs!)
+   ============================================================================ */
+
+.aa-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 10px 7px;
+}
+
+.aa-tile-grid.compact {
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 8px 6px;
+}
+
+.aa-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  color: var(--mc-white);
+  cursor: pointer;
+  padding: 2px;
+  text-align: center;
+  transition: transform 0.1s ease;
+}
+
+.aa-tile:hover {
+  transform: translateY(-2px);
+}
+
+/* Authentic Minecraft Advancement Frame Sprites imported straight from AATool */
+.aa-frame {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  background-image: url('../assets/gui/frame_task_incomplete.png');
+  image-rendering: pixelated;
+}
+
+.aa-tile.small .aa-frame {
+  width: 46px;
+  height: 46px;
+}
+
+.aa-tile.frame-task .aa-frame {
+  background-image: url('../assets/gui/frame_task_incomplete.png');
+}
+.aa-tile.frame-goal .aa-frame {
+  background-image: url('../assets/gui/frame_goal_incomplete.png');
+}
+.aa-tile.frame-challenge .aa-frame {
+  background-image: url('../assets/gui/frame_challenge_incomplete.png');
+}
+.aa-tile.frame-stat .aa-frame {
+  background-image: url('../assets/gui/frame_stat_incomplete.png');
+}
+
+/* Completed Radiant Gold Minecraft Frame (AA Pickups & Highlights) */
+.aa-tile.done.frame-task .aa-frame,
+.aa-tile.done .aa-frame {
+  background-image: url('../assets/gui/frame_task_complete.png');
+}
+.aa-tile.done.frame-goal .aa-frame {
+  background-image: url('../assets/gui/frame_goal_complete.png');
+}
+.aa-tile.done.frame-challenge .aa-frame {
+  background-image: url('../assets/gui/frame_challenge_complete.png');
+}
+.aa-tile.done.frame-stat .aa-frame {
+  background-image: url('../assets/gui/frame_stat_complete.png');
+}
+
+/* Completed / Confirmed Advancements & Sub-Criteria:
+   Uses authentic completed Minecraft frame + dimmed/greyed treatment + crisp green ✓ check
+   so viewers see ALL advancements while remaining bright ones immediately stand out! */
+.aa-tile.confirmed.frame-task .aa-frame,
+.aa-tile.confirmed .aa-frame {
+  background-image: url('../assets/gui/frame_task_complete.png');
+  filter: grayscale(70%) brightness(0.65);
+}
+.aa-tile.confirmed.frame-goal .aa-frame {
+  background-image: url('../assets/gui/frame_goal_complete.png');
+  filter: grayscale(70%) brightness(0.65);
+}
+.aa-tile.confirmed.frame-challenge .aa-frame {
+  background-image: url('../assets/gui/frame_challenge_complete.png');
+  filter: grayscale(70%) brightness(0.65);
+}
+
+.aa-tile.confirmed:hover .aa-frame {
+  filter: grayscale(15%) brightness(0.95);
+}
+
+.aa-tile.confirmed .aa-label {
+  color: #848484;
+}
+
+.aa-tile:not(.confirmed):hover .aa-frame {
+  filter: brightness(1.18) drop-shadow(0 0 6px rgba(255, 255, 160, 0.45));
+}
+
+.aa-frame .done-check {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 16px;
+  height: 16px;
+  background: #2b8a2b;
+  border: 2px solid #000000;
+  box-shadow: inset 1px 1px 0 #7ef57e, inset -1px -1px 0 #164f16;
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Sub-criteria fraction badge */
+.aa-frame .crit-badge {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  background: #141418;
+  border: 2px solid #000000;
+  box-shadow: inset 1px 1px 0 #555555;
+  padding: 0 4px;
+  font-size: 9px;
+  color: var(--mc-yellow);
+  line-height: 13px;
+}
+
+.aa-icon-svg,
+.aa-icon-img {
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.55));
+}
+
+.aa-tile.small .aa-icon-svg,
+.aa-tile.small .aa-icon-img {
+  width: 26px;
+  height: 26px;
+}
+
+.aa-label {
+  font-size: 9.5px;
+  line-height: 1.25;
+  color: #f0f0f0;
+  text-shadow: 2px 2px 0 #000;
+  max-width: 80px;
+  word-wrap: break-word;
+}
+
+.aa-sublabel {
+  font-size: 9px;
+  color: var(--mc-yellow);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.aa-tile:not(.done) .aa-sublabel {
+  color: var(--mc-gray);
+}
+
+/* ============================================================================
+   Remaining Highlights Strip & Milestone Cards (First Elytra & Fishkill)
+   ============================================================================ */
+
+.remaining-strip-icons {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+}
+
+.remaining-strip-icons::-webkit-scrollbar {
+  height: 6px;
+}
+.remaining-strip-icons::-webkit-scrollbar-thumb {
+  background: #6b6b6b;
+  border: 1px solid #000;
+}
+
+.strip-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  background: #33353d;
+  border: 2px solid #000;
+  box-shadow: inset 1px 1px 0 #5b5f6e, inset -1px -1px 0 #1c1d22;
+  color: var(--mc-white);
+  text-shadow: 1px 1px 0 #000;
+  font-family: var(--font-mc);
+  font-size: 9.5px;
+  cursor: pointer;
+}
+
+.strip-chip:hover {
+  background: var(--mc-btn-hover-bg);
+  color: var(--mc-yellow);
+}
+
+.strip-chip img,
+.strip-chip svg,
+.req-item-chip img,
+.req-item-chip svg {
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.milestone-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.milestone-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  background: #25262c;
+  border: 2px solid #000000;
+  box-shadow: inset 2px 2px 0 #444650, inset -2px -2px 0 #141519;
+}
+
+.milestone-card.achieved {
+  background: #2e291d;
+  box-shadow: inset 2px 2px 0 #d9a441, inset -2px -2px 0 #593b08;
+}
+
+.milestone-card img,
+.milestone-card svg {
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.milestone-title {
+  font-size: 10px;
+  color: var(--mc-aqua);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.milestone-card.achieved .milestone-title {
+  color: var(--mc-yellow);
+}
+
+.milestone-time {
+  font-size: 15px;
+  color: var(--mc-white);
+  text-shadow: 2px 2px 0 #000;
+}
+
+.milestone-sub {
+  font-size: 9px;
+  color: var(--mc-gray);
+}
+
+/* ============================================================================
+   Category Selector Buttons & Search / Filter Bar
+   ============================================================================ */
+
+.cat-group-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cat-row-label {
+  font-size: 9.5px;
+  color: var(--mc-gray);
+  text-shadow: 1px 1px 0 #000;
+  text-transform: uppercase;
+}
+
+.category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  background: var(--mc-btn-bg);
+  border: 2px solid #000000;
+  box-shadow: inset 2px 2px 0 var(--mc-btn-hi), inset -2px -2px 0 var(--mc-btn-lo);
+  color: #f0f0f0;
+  text-shadow: 2px 2px 0 #262626;
+  font-family: var(--font-mc);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.cat-pill:hover {
+  background: var(--mc-btn-hover-bg);
+  box-shadow: inset 2px 2px 0 var(--mc-btn-hover-hi), inset -2px -2px 0 var(--mc-btn-hover-lo);
+  color: var(--mc-yellow);
+}
+
+.cat-pill.active {
+  background: #3d7a37;
+  box-shadow: inset 2px 2px 0 #6cc263, inset -2px -2px 0 #1f471b;
+  color: #ffffff;
+}
+
+.cat-pill.complete {
+  background: #876316;
+  box-shadow: inset 2px 2px 0 #e6b94c, inset -2px -2px 0 #4d3507;
+}
+
+.cat-pill.active.complete {
+  background: #b88414;
+  box-shadow: inset 2px 2px 0 #ffe078, inset -2px -2px 0 #5c4005;
+}
+
+.cat-pill .pill-num {
+  color: var(--mc-yellow);
+}
+
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 140px;
+  padding: 5px 8px;
+  background: #000000;
+  border: 2px solid #a0a0a0;
+  box-shadow: inset 2px 2px 0 #222222;
+  color: #ffffff;
+  font-family: var(--font-mc);
+  font-size: 11px;
+  outline: none;
+}
+
+.search-input:focus {
+  border-color: var(--mc-yellow);
+}
+
+.filter-group {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.filter-btn {
+  padding: 5px 8px;
+  background: var(--mc-btn-bg);
+  border: 2px solid #000;
+  box-shadow: inset 2px 2px 0 var(--mc-btn-hi), inset -2px -2px 0 var(--mc-btn-lo);
+  color: #e0e0e0;
+  text-shadow: 1px 1px 0 #262626;
+  font-family: var(--font-mc);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.filter-btn.active {
+  background: #3d7a37;
+  box-shadow: inset 2px 2px 0 #6cc263, inset -2px -2px 0 #1f471b;
+  color: #ffffff;
+}
+
+/* Overview Category Summary Cards & Recent Feed */
+.cat-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 6px;
+}
+
+.cat-summary-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--mc-btn-bg);
+  border: 2px solid #000;
+  box-shadow: inset 2px 2px 0 var(--mc-btn-hi), inset -2px -2px 0 var(--mc-btn-lo);
+  color: var(--mc-white);
+  text-shadow: 2px 2px 0 #262626;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-mc);
+}
+
+.cat-summary-card:hover {
+  background: var(--mc-btn-hover-bg);
+  box-shadow: inset 2px 2px 0 var(--mc-btn-hover-hi), inset -2px -2px 0 var(--mc-btn-hover-lo);
+  color: var(--mc-yellow);
+}
+
+.cat-summary-card.done {
+  background: #8a6416;
+  box-shadow: inset 2px 2px 0 #ecc254, inset -2px -2px 0 #4d3507;
+}
+
+.cat-summary-name {
+  font-size: 10px;
+}
+
+.cat-summary-count {
+  font-size: 10.5px;
+  color: var(--mc-yellow);
+  white-space: nowrap;
+}
+
+.recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.recent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  background: #23242b;
+  border: 2px solid #000;
+  box-shadow: inset 1px 1px 0 #444754, inset -1px -1px 0 #121317;
+  cursor: pointer;
+  width: 100%;
+  color: var(--mc-white);
+  text-align: left;
+  font-family: var(--font-mc);
+}
+
+.recent-row:hover {
+  background: #303445;
+  color: var(--mc-yellow);
+}
+
+.recent-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.recent-left img,
+.recent-left svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.recent-name {
+  font-size: 10.5px;
+  text-shadow: 1px 1px 0 #000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-igt {
+  font-size: 10.5px;
+  color: var(--mc-xp-green);
+  text-shadow: 1px 1px 0 #000;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   Authentic Vanilla Minecraft Survival Inventory GUI (#C6C6C6 / #8B8B8B)
+   Matches exact in-game layout: 4 vertical armor slots | black player box |
+   offhand shield slot | Crafting 2x2 -> output + Recipe Book | 9x3 + Hotbar!
+   ============================================================================ */
+
+.mc-vanilla-inv {
+  background: var(--mc-gui-bg);
+  border: 2px solid #000000;
+  box-shadow:
+    inset 3px 3px 0 var(--mc-gui-hi),
+    inset -3px -3px 0 var(--mc-gui-lo);
+  padding: 12px 12px 12px;
+  color: var(--mc-gui-text);
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.mc-inv-top {
+  display: grid;
+  grid-template-columns: 44px 118px 44px 1fr;
+  gap: 5px;
+  align-items: stretch;
+  margin-bottom: 10px;
+}
+
+.mc-inv-armor-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.mc-inv-armor-col .mc-slot {
+  width: 44px;
+  height: 44px;
+}
+
+.mc-inv-player-box {
+  position: relative;
+  background: #000000;
+  border-top: 2px solid var(--mc-gui-slot-dark);
+  border-left: 2px solid var(--mc-gui-slot-dark);
+  border-right: 2px solid var(--mc-gui-slot-light);
+  border-bottom: 2px solid var(--mc-gui-slot-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 176px;
+  overflow: hidden;
+}
+
+.player-doll-svg {
+  width: 82px;
+  height: 136px;
+  image-rendering: pixelated;
+}
+
+.mc-player-stage {
+  position: relative;
+  width: 80px;
+  height: 144px;
+  flex-shrink: 0;
+  margin-bottom: 10px;
+}
+
+.mc-player-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.mc-player-layer.enchanted {
+  filter: drop-shadow(0 0 3px rgba(174, 102, 255, 0.85)) brightness(1.08) saturate(1.18);
+}
+
+.mc-player-head-item {
+  position: absolute;
+  left: 22px;
+  top: 6px;
+  width: 36px;
+  height: 36px;
+  pointer-events: none;
+}
+
+.mc-player-head-item img,
+.mc-player-head-item svg {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.mc-player-hand-main {
+  position: absolute;
+  left: -8px;
+  top: 64px;
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+  transform: rotate(-14deg);
+}
+
+.mc-player-hand-off {
+  position: absolute;
+  right: -8px;
+  top: 64px;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  transform: rotate(10deg);
+}
+
+.mc-player-hand-main img,
+.mc-player-hand-main svg,
+.mc-player-hand-off img,
+.mc-player-hand-off svg {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.mc-player-hand-main.enchanted img,
+.mc-player-hand-off.enchanted img {
+  filter: drop-shadow(0 0 3px rgba(192, 132, 252, 0.9));
+}
+
+.mc-player-stats-badge {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 3px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.mc-player-stats-badge .stat-hp {
+  color: #ff5555;
+}
+
+.mc-player-stats-badge .stat-xp {
+  color: var(--mc-xp-green);
+}
+
+.mc-inv-offhand-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.mc-inv-offhand-col .mc-slot {
+  width: 44px;
+  height: 44px;
+}
+
+.mc-inv-crafting-area {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-left: 10px;
+}
+
+.mc-crafting-label {
+  font-size: 13px;
+  color: #404040;
+  margin-top: 2px;
+}
+
+.mc-crafting-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mc-crafting-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, 42px);
+  gap: 0;
+}
+
+.mc-crafting-2x2 .mc-slot,
+.mc-crafting-out .mc-slot {
+  width: 42px;
+  height: 42px;
+}
+
+.mc-craft-arrow {
+  font-size: 20px;
+  color: #8b8b8b;
+  user-select: none;
+  line-height: 1;
+}
+
+.mc-recipe-book-row {
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  margin-top: 4px;
+}
+
+.mc-recipe-book-btn {
+  width: 40px;
+  height: 36px;
+  background: url('../assets/gui/recipe_button.png') no-repeat center / 100% 100%;
+  image-rendering: pixelated;
+  cursor: default;
+}
+
+.mc-recipe-book-btn:hover {
+  background-image: url('../assets/gui/recipe_button_hover.png');
+}
+
+.recipe-book-icon {
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+}
+
+.mc-inv-grid-flush {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 0;
+}
+
+.mc-inv-hotbar-gap {
+  height: 10px;
+}
+
+.empty-slot-outline {
+  width: 72%;
+  height: 72%;
+  opacity: 0.72;
+  image-rendering: pixelated;
+}
+
+.inv-section-card {
+  background: var(--mc-gui-bg);
+  border: 2px solid #000000;
+  box-shadow:
+    inset 3px 3px 0 var(--mc-gui-hi),
+    inset -3px -3px 0 var(--mc-gui-lo);
+  padding: 9px 10px 10px;
+  color: var(--mc-gui-text);
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.inv-section-card .section-title {
+  color: #363636;
+  text-shadow: 1px 1px 0 #e6e6e6;
+}
+
+.inv-section-card .section-counter,
+.inv-section-card .timer-sub {
+  color: #4f4f4f;
+  text-shadow: none;
+}
+
+.mc-grid-9 {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.mc-grid-armor {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+/* Exact Vanilla Minecraft Inventory Slot (#8B8B8B + #373737 top/left + #FFFFFF bottom/right) */
+.mc-slot {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  min-height: 34px;
+  background: var(--mc-gui-slot);
+  border-top: 2px solid var(--mc-gui-slot-dark);
+  border-left: 2px solid var(--mc-gui-slot-dark);
+  border-right: 2px solid var(--mc-gui-slot-light);
+  border-bottom: 2px solid var(--mc-gui-slot-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  padding: 3px;
+}
+
+.mc-slot.has-item {
+  cursor: pointer;
+}
+
+.mc-slot.has-item:hover {
+  background: #b5b5b5;
+  z-index: 2;
+}
+
+.mc-slot.is-shulker {
+  background: #7c6f8a;
+}
+
+.mc-slot.is-enchanted,
+.gal-slot:has(.enchanted-glint-icon) {
+  background: linear-gradient(135deg, #8b829e 0%, #9b7bc4 50%, #7f7894 100%);
+}
+
+.mc-slot.is-enchanted img,
+.mc-slot.is-enchanted svg,
+.enchanted-glint-icon {
+  filter: drop-shadow(0 0 3px rgba(192, 132, 252, 0.9));
+}
+
+.aa-frame:has(.enchanted-glint-icon),
+.pinned-mini-frame:has(.enchanted-glint-icon) {
+  background-color: rgba(139, 92, 246, 0.32);
+  box-shadow: inset 0 0 10px rgba(168, 85, 247, 0.65);
+}
+
+/* Worn Armor & Enchanted Tools Readout Panel */
+.gear-enchants-card {
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.gear-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.gear-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 7px;
+  background: #14151b;
+  border: 2px solid #000000;
+  box-shadow: inset 1px 1px 0 #343746;
+  flex-wrap: wrap;
+}
+
+.gear-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.gear-icon {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.gear-name {
+  font-size: 10.5px;
+  color: #f0f0f0;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.gear-name.enchanted {
+  color: var(--mc-aqua);
+}
+
+.gear-slot-tag {
+  font-size: 8.5px;
+  color: var(--mc-gray);
+}
+
+.gear-ench-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.ench-pill {
+  padding: 2px 6px;
+  font-size: 9px;
+  background: rgba(42, 10, 68, 0.92);
+  border: 1px solid #8a4dff;
+  color: #e9d5ff;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.gear-plain {
+  font-size: 9px;
+  color: #777777;
+}
+
+/* Authentic Floating Minecraft Hover Tooltip (#100010 / #5000FF) */
+.mc-hover-tooltip {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  max-width: 250px;
+  padding: 7px 9px;
+  background: var(--mc-tip-bg);
+  border: 2px solid #080008;
+  box-shadow:
+    inset 0 0 0 2px var(--mc-tip-border-inner),
+    0 0 0 2px var(--mc-tip-border-outer),
+    0 8px 22px rgba(0, 0, 0, 0.9);
+  font-family: var(--font-mc);
+  line-height: 1.4;
+}
+
+.mc-hover-tooltip.hidden {
+  display: none;
+}
+
+.mc-tip-title {
+  font-size: 11px;
+  color: var(--mc-white);
+  text-shadow: 2px 2px 0 #000;
+}
+
+.mc-tip-title.enchanted {
+  color: var(--mc-aqua);
+}
+
+.mc-tip-sub {
+  font-size: 9px;
+  color: #888888;
+}
+
+.mc-tip-ench {
+  font-size: 10px;
+  color: #aaaaaa;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.mc-tip-pot {
+  font-size: 10px;
+  color: #8ab4ff;
+}
+
+.mc-tip-hint {
+  font-size: 9px;
+  color: var(--mc-yellow);
+  margin-top: 3px;
+}
+
+.mc-slot.match-highlight {
+  outline: 2px solid var(--mc-yellow);
+  background: #c9b553;
+}
+
+.mc-slot img,
+.mc-slot svg {
+  width: 84%;
+  height: 84%;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.mc-slot-count {
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  font-size: 10px;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #3f3f3f;
+  pointer-events: none;
+}
+
+.hotbar-divider {
+  height: 8px;
+}
+
+.shulker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.shulker-card {
+  border: 2px solid #000000;
+  background: #b4b4b4;
+  box-shadow: inset 2px 2px 0 #e0e0e0, inset -2px -2px 0 #6b6b6b;
+}
+
+.shulker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  width: 100%;
+  background: #9f9f9f;
+  border: none;
+  box-shadow: inset 2px 2px 0 #cfcfcf, inset -2px -2px 0 #5c5c5c;
+  color: #202020;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-mc);
+}
+
+.shulker-header:hover {
+  background: #b0b7d6;
+}
+
+.shulker-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shulker-title-wrap img,
+.shulker-title-wrap svg {
+  width: 26px;
+  height: 26px;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.shulker-name {
+  font-size: 11px;
+  color: #1f1f1f;
+}
+
+.shulker-meta {
+  font-size: 9.5px;
+  color: #3f3f3f;
+}
+
+.shulker-contents {
+  padding: 7px;
+  border-top: 2px solid #555555;
+  background: var(--mc-gui-bg);
+}
+
+/* Authentic Vanilla Minecraft Purple-Bordered Item Tooltip */
+.item-inspector-bar {
+  padding: 8px 10px;
+  background: var(--mc-tip-bg);
+  border: 2px solid #080008;
+  box-shadow:
+    inset 0 0 0 2px var(--mc-tip-border-inner),
+    0 0 0 2px var(--mc-tip-border-outer);
+  font-family: var(--font-mc);
+  font-size: 11px;
+}
+
+.item-inspector-name {
+  color: var(--mc-aqua);
+  text-shadow: 2px 2px 0 #153f3f;
+}
+
+.item-inspector-enchants {
+  color: #a8a8a8;
+  font-size: 10px;
+  margin-top: 3px;
+}
+
+/* ============================================================================
+   World Records & Splits Table (Dark Minecraft Sign / Slate Style)
+   ============================================================================ */
+
+.wr-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 8px;
+}
+
+.wr-card {
+  padding: 9px 10px;
+  background: #2b2418;
+  border: 2px solid #000000;
+  box-shadow: inset 2px 2px 0 #d9a441, inset -2px -2px 0 #593b08;
+}
+
+.wr-card.secondary {
+  background: #20232b;
+  box-shadow: inset 2px 2px 0 #5b6378, inset -2px -2px 0 #12141a;
+}
+
+.wr-label {
+  font-size: 9.5px;
+  color: var(--mc-gray);
+}
+
+.wr-time {
+  font-size: 19px;
+  color: var(--mc-yellow);
+  text-shadow: 2px 2px 0 #3f3f00;
+  margin: 3px 0;
+}
+
+.wr-holder {
+  font-size: 11px;
+  color: var(--mc-white);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.mc-table-card {
+  background: #1d1e24;
+  border: 2px solid #000000;
+  box-shadow: inset 2px 2px 0 #3a3d4a, inset -2px -2px 0 #101116;
+  padding: 9px 10px;
+}
+
+.lb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10.5px;
+}
+
+.lb-table th,
+.lb-table td {
+  padding: 5px 6px;
+  text-align: left;
+  border-bottom: 1px solid #32343e;
+  color: #e8e8e8;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.lb-table th {
+  color: var(--mc-aqua);
+  font-size: 9.5px;
+}
+
+.lb-table tr:first-child td {
+  color: var(--mc-yellow);
+}
+
+/* ============================================================================
+   Advancement Explanation Modal — Authentic Purple-Bordered Minecraft Tooltip!
+   ============================================================================ */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  z-index: 50;
+  pointer-events: auto;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.guide-modal {
+  width: min(510px, 100%);
+  max-height: 92%;
+  display: flex;
+  flex-direction: column;
+  background: var(--mc-tip-bg);
+  border: 2px solid #080008;
+  box-shadow:
+    inset 0 0 0 2px var(--mc-tip-border-inner),
+    0 0 0 2px var(--mc-tip-border-outer),
+    0 18px 46px rgba(0, 0, 0, 0.95);
+  overflow: hidden;
+  padding: 4px;
+}
+
+.guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  background: rgba(34, 8, 56, 0.75);
+  border-bottom: 2px solid #351066;
+}
+
+.guide-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.guide-title {
+  font-size: 13.5px;
+  color: var(--mc-yellow);
+  text-shadow: 2px 2px 0 #000;
+}
+
+.guide-subtitle {
+  font-size: 9.5px;
+  color: #c8b8e0;
+  margin-top: 2px;
+}
+
+.guide-body {
+  padding: 11px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+}
+
+.guide-block {
+  background: rgba(24, 14, 38, 0.85);
+  border: 2px solid #2b184a;
+  padding: 8px 10px;
+  color: #eae6f5;
+}
+
+.guide-block-title {
+  font-family: var(--font-mc);
+  font-size: 10px;
+  color: var(--mc-aqua);
+  text-shadow: 1px 1px 0 #000;
+  margin-bottom: 4px;
+}
+
+.guide-block.strat {
+  border-color: #6b5214;
+  background: rgba(38, 28, 10, 0.72);
+}
+
+.guide-block.strat .guide-block-title {
+  color: var(--mc-yellow);
+}
+
+.req-items-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.req-item-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  font-family: var(--font-mc);
+  font-size: 9.5px;
+  border: 2px solid #000;
+  background: #2b2c33;
+  box-shadow: inset 1px 1px 0 #4d4f5c;
+  color: #c7c7c7;
+}
+
+.req-item-chip.owned {
+  background: #1f4f24;
+  box-shadow: inset 1px 1px 0 #55cc60;
+  color: #e6ffe8;
+}
+
+.effect-checklist {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.effect-row {
+  padding: 5px 7px;
+  background: #171224;
+  border: 1px solid #3b285c;
+  font-size: 11px;
+}
+
+.effect-name {
+  font-family: var(--font-mc);
+  font-size: 10px;
+  color: var(--mc-white);
+}
+
+.effect-src {
+  font-size: 10.5px;
+  color: #b8b0cc;
+}
+
+/* ============================================================================
+   Broadcaster Config Page & Local Preview Simulator
+   ============================================================================ */
+
+.config-container {
+  max-width: 680px;
+  margin: 0 auto;
+  height: 100%;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.config-card {
+  background: var(--mc-gui-bg);
+  border: 2px solid #000;
+  box-shadow: inset 3px 3px 0 #fff, inset -3px -3px 0 #555;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #2b2b2b;
+}
+
+.config-card .section-title {
+  color: #262626;
+  text-shadow: 1px 1px 0 #ececec;
+}
+
+.config-card .section-counter,
+.config-card .timer-sub {
+  color: #454545;
+  text-shadow: none;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 10.5px;
+  color: #303030;
+}
+
+.field-input,
+.field-select {
+  padding: 6px 8px;
+  border: 2px solid #a0a0a0;
+  background: #000000;
+  color: #ffffff;
+  font-family: var(--font-mc);
+  font-size: 11px;
+}
+
+.code-block {
+  background: #100010;
+  border: 2px solid #5000ff;
+  padding: 8px 10px;
+  font-size: 10.5px;
+  color: var(--mc-xp-green);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* Local Preview Simulator Chrome */
+.preview-layout {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #121215;
+}
+
+.preview-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  background: #23242b;
+  border-bottom: 2px solid #000;
+  box-shadow: inset 0 -2px 0 #3f4250;
+  font-size: 11px;
+}
+
+.preview-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.preview-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #1c222e 0%, #0a0b0f 100%);
+}
+
+.stream-canvas {
+  position: relative;
+  width: min(1140px, 100%);
+  aspect-ratio: 16 / 9;
+  max-height: 100%;
+  overflow: hidden;
+  border: 2px solid #000;
+  background:
+    linear-gradient(135deg, rgba(32, 64, 38, 0.35), rgba(18, 28, 48, 0.55)),
+    repeating-linear-gradient(45deg, #131820 0 18px, #171d26 18px 36px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+}
+
+.stream-watermark {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
+
+.preview-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.panel-preview-frame {
+  width: 360px;
+  height: min(650px, 100%);
+  border: 2px solid #000;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+}
+
+.config-preview-frame {
+  width: min(760px, 100%);
+  height: min(650px, 100%);
+  border: 2px solid #000;
+  overflow: hidden;
+}
+
+/* Compact adjustments for narrow Twitch Panel & Mobile (318px-360px wide) */
+body.mode-panel .mc-folder-tabs {
+  padding-left: 2px;
+  padding-right: 2px;
+  gap: 2px;
+  width: 100%;
+}
+body.mode-panel .mc-folder-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 5px 2px 4px;
+  font-size: 7.5px;
+  gap: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.mode-panel .mc-folder-tab span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.mode-panel .mc-folder-tab.active {
+  padding-bottom: 7px;
+  margin-bottom: -3px;
+}
+body.mode-panel .mc-folder-tab img,
+body.mode-panel .mc-folder-tab svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+body.mode-panel .mc-window-frame {
+  padding: 6px 6px 7px;
+  gap: 5px;
+}
+body.mode-panel .header-top-row {
+  flex-wrap: wrap;
+  gap: 3px 6px;
+}
+body.mode-panel .mc-window-title {
+  font-size: 11px;
+}
+body.mode-panel .refresh-status {
+  font-size: 9px;
+}
+body.mode-panel .mc-hud-strip {
+  padding: 5px 7px;
+  gap: 4px;
+}
+body.mode-panel .tracker-body {
+  padding: 7px;
+  gap: 9px;
+}
+body.mode-panel .aa-tile-grid {
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+}
+body.mode-panel .timer-igt {
+  font-size: 15px;
+}
+body.mode-panel .milestone-pair {
+  grid-template-columns: 1fr;
+}
+body.mode-panel .mc-vanilla-inv {
+  padding: 6px;
+}
+body.mode-panel .mc-inv-top {
+  grid-template-columns: 28px 74px 28px 1fr;
+  gap: 3px;
+}
+body.mode-panel .mc-inv-armor-col .mc-slot,
+body.mode-panel .mc-inv-offhand-col .mc-slot {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+}
+body.mode-panel .mc-inv-player-box {
+  min-height: 118px;
+}
+body.mode-panel .player-doll-svg {
+  width: 54px;
+  height: 92px;
+}
+body.mode-panel .mc-crafting-2x2 {
+  grid-template-columns: repeat(2, 26px);
+}
+body.mode-panel .mc-crafting-2x2 .mc-slot,
+body.mode-panel .mc-crafting-out .mc-slot {
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
+}
+body.mode-panel .mc-inv-crafting-area {
+  padding-left: 3px;
+}
+body.mode-panel .mc-crafting-row {
+  gap: 3px;
+}
+body.mode-panel .mc-craft-arrow {
+  font-size: 12px;
+}
+body.mode-panel .mc-inv-grid-9 {
+  gap: 2px;
+}
+body.mode-panel .mc-slot {
+  min-height: 28px;
+}

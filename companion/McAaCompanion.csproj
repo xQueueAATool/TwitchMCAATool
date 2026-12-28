@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>McAaCompanion</RootNamespace>
+    <AssemblyName>McAaCompanion</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\shared\aa-1.16.1-data.json" LogicalName="McAaCompanion.aa-1.16.1-data.json" />
+  </ItemGroup>
+</Project>

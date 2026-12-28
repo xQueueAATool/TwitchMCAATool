@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+dist/
+*.log
+companion-config.json
+.vs/
+.vscode/
+*.user

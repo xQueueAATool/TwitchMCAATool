@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MC 1.16.1 AA Tracker — Broadcaster Configuration</title>
+  <link rel="stylesheet" href="css/tracker.css" />
+  <script src="https://extension-files.twitch.tv/helper/v1/twitch-ext.min.js" defer></script>
+</head>
+<body class="mode-config starfield">
+  <main class="config-container">
+    <section class="config-card">
+      <div class="section-header">
+        <span class="section-title">Minecraft 1.16.1 All Advancements — Broadcaster Setup</span>
+        <span class="section-counter">Channel: <strong id="cfg-channel">...</strong></span>
+      </div>
+      <div class="timer-sub">
+        Companion Connection: <strong id="cfg-conn-status">Checking...</strong> · 100% SRC-Legal Read-Only Save Watcher
+      </div>
+
+      <form id="cfg-form" class="form-grid">
+        <label class="field-label">
+          Runner Display Name
+          <input id="cfg-name" class="field-input" type="text" placeholder="Your MC / Twitch Name" />
+        </label>
+
+        <label class="field-label">
+          Category (1.16.1 AA)
+          <select id="cfg-category" class="field-select">
+            <option value="rsg">Random Seed Glitchless (RSG)</option>
+            <option value="ssg">Set Seed Glitchless (SSG)</option>
+          </select>
+        </label>
+
+        <label class="field-label">
+          Personal Best IGT (H:MM:SS)
+          <input id="cfg-pb" class="field-input" type="text" placeholder="e.g. 2:24:15" />
+        </label>
+
+        <label class="field-label">
+          EBS Backend URL (HTTPS in production)
+          <input id="cfg-ebs-url" class="field-input" type="url" placeholder="https://your-ebs-domain.com" />
+        </label>
+
+        <label class="field-label">
+          Extra Spoiler-Protection Delay (seconds)
+          <input id="cfg-extra-delay" class="field-input" type="number" min="0" max="30" value="0" />
+        </label>
+
+        <label class="field-label" style="justify-content:center">
+          <span>
+            <input id="cfg-delay-enabled" type="checkbox" checked />
+            Sync updates to Twitch stream delay (hlsLatencyBroadcaster)
+          </span>
+        </label>
+
+        <div style="grid-column: 1 / -1; display:flex; align-items:center; gap:10px; flex-wrap:wrap">
+          <button type="submit" class="btn-primary">Save Broadcaster Settings</button>
+          <span id="cfg-status" class="timer-sub"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="config-card">
+      <div class="section-header">
+        <span class="section-title">Streamer Setup — Local 1.16.1 Companion App</span>
+        <button id="btn-rotate-token" type="button" class="btn-gold">Rotate Pairing Token</button>
+      </div>
+      <div class="timer-sub">
+        1. Download &amp; double-click <strong>McAaCompanion.exe</strong> from <a href="https://github.com/xQueueAATool/MCAATool/releases/latest" target="_blank" rel="noopener noreferrer" style="color:#1e40af;text-decoration:underline">GitHub Releases</a> (standalone Windows app, 100% SRC-legal read-only — no mods or installs needed).<br />
+        2. Click <strong>Copy 1-Click Setup Code</strong> below and paste it into the Companion app once (saved automatically for all future streams!).<br />
+        3. Play Minecraft 1.16.1 (MultiMC, Prism, Modrinth, or Vanilla) — advancements, inventory, shulkers, First Elytra &amp; Fishkill sync automatically.
+      </div>
+      <div class="field-label">
+        1-Click Companion Setup Code (keep private — never show on stream!)
+        <div id="companion-cmd" class="code-block"></div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+        <button id="btn-copy-cmd" type="button" class="btn-primary">Copy 1-Click Setup Code</button>
+      </div>
+      <label class="field-label">
+        Raw Pairing Token (advanced / CLI only)
+        <input id="cfg-token" class="field-input" type="text" readonly />
+      </label>
+    </section>
+
+    <footer class="mc-disclaimer-footer">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</footer>
+  </main>
+
+  <script type="module" src="js/config-app.js"></script>
+</body>
+</html>

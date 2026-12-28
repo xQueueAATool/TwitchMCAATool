@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MC 1.16.1 AA Twitch Extension — Local Preview Simulator</title>
+  <link rel="stylesheet" href="css/tracker.css" />
+</head>
+<body class="mode-config">
+  <div class="preview-layout">
+    <div class="preview-topbar">
+      <div class="preview-controls">
+        <strong>MC 1.16.1 AA Twitch Extension Preview</strong>
+        <select id="view-select" class="field-select" style="padding:4px 8px">
+          <option value="component">Video Component Overlay (16:9 Stream)</option>
+          <option value="panel">Mobile / Below-Stream Panel (360px)</option>
+          <option value="config">Broadcaster Config Page</option>
+        </select>
+        <label style="display:inline-flex; align-items:center; gap:6px">
+          Stream Delay:
+          <input id="delay-slider" type="range" min="0" max="15" value="0" />
+          <span id="delay-label">0s</span>
+        </label>
+      </div>
+      <div class="preview-controls">
+        <button id="btn-demo-step" class="btn-primary" style="padding:5px 10px">Demo: +1 Event</button>
+        <button id="btn-demo-pause" class="icon-btn" style="padding:5px 10px">Demo: Pause/Resume</button>
+        <button id="btn-demo-reset" class="btn-gold" style="padding:5px 10px">Demo: Reset Run</button>
+        <span id="preview-status" class="timer-sub"></span>
+      </div>
+    </div>
+    <main id="preview-stage" class="preview-stage"></main>
+  </div>
+  <script type="module" src="js/preview-app.js"></script>
+</body>
+</html>
