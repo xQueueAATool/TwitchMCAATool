@@ -1,8 +1,41 @@
 # Minecraft 1.16.1 All Advancements — Twitch Extension
 
-An interactive, **100% SRC-legal** Twitch Extension (Video Component overlay + Mobile/Below-Stream Panel + Broadcaster Config) built specifically for **Minecraft Java Edition 1.16.1 All Advancements** speedruns.
+[![Latest Release](https://img.shields.io/github/v/release/xQueueAATool/TwitchMCAATool?style=for-the-badge&color=4CAF50&label=Download%20Companion)](https://github.com/xQueueAATool/TwitchMCAATool/releases/latest)
+[![Support on Ko-fi](https://img.shields.io/badge/Support_on_Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/xqueue)
 
-Styled after the classic **AATool** End-sky starfield and teal/gold frame art aesthetic, organized as a collapsible on-screen tab with viewer-friendly categories (**Late-Game**, **Biomes**, **Cats**, **Breeding**, **Food**, **Mobs Killed**, **HDWGH / Potions**, **All 80**), a live **Inventory + Ender Chest + Shulker Box inspector**, **IGT/RTA timer**, cached **1.16.1 World Records**, and clickable **speedrun explanations for all 80 advancements**.
+An interactive, **100% SRC-legal** Twitch Extension (**Video Component overlay + Mobile/Below-Stream Panel + Broadcaster Config**) built specifically for **Minecraft Java Edition 1.16.1 All Advancements** speedruns.
+
+Features a classic Minecraft-styled UI with a collapsible on-screen HUD, customizable pinned long-run trackers (Gold for Beacon, Nautilus Shells, Trident, Ancient Debris, God Apple, Bee Hives), viewer-friendly advancement categories (**Late-Game**, **Biomes**, **Cats**, **Breeding**, **Food**, **Mobs Killed**, **HDWGH / Potions**, **All 80**), an in-game styled **Inventory & Shulker Box inspector** with hovered enchantment tooltips, **IGT/RTA timer**, cached **1.16.1 World Records**, and clickable in-game advancement requirements.
+
+---
+
+## For Streamers — 2-Minute Setup
+
+No coding, no `.NET` install, and no Minecraft mods required!
+
+1. **Install & Activate the Extension on Twitch**
+   - Install **MC 1.16.1 All Advancements** from the Twitch Extensions Manager and activate it as a **Video Component** (and optionally as a **Panel**).
+2. **Copy Your 1-Click Setup Code**
+   - Open the extension's **Configure** page in your Twitch Creator Dashboard, set your PB / stream delay if desired, click **Save Settings**, and copy your **1-Click Setup Code** (`AA116-...`).
+3. **Download & Run `McAaCompanion.exe`**
+   - Download the latest `McAaCompanion.exe` from [**GitHub Releases**](https://github.com/xQueueAATool/TwitchMCAATool/releases/latest).
+   - Double-click `McAaCompanion.exe`, paste your **1-Click Setup Code** on first launch, and keep it running in the background while you play Minecraft 1.16.1.
+   - Your settings are saved locally (`companion-config.json`), so future launches connect automatically. Run `McAaCompanion.exe --reconfigure` anytime to change settings.
+
+---
+
+## Support the Project
+
+This Twitch Extension and Companion App are **100% free** for all Minecraft 1.16.1 All Advancements runners and viewers. If you enjoy using it on your stream and want to help cover hosting/development or buy me a coffee:
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/xqueue)
+
+---
+
+## Why It's 100% Speedrun.com / MCSR Legal
+- **Zero Minecraft mods required** — the Companion App runs externally and reads only player save files (`level.dat` Inventory/Dimension/Health, `advancements/<uuid>.json`, `stats/<uuid>.json`, `speedrunigt/record.json`, and `logs/latest.log`).
+- Never reads chunk `.mca` region files, world seeds, or coordinates.
+- Auto-discovers your active 1.16.1 world across MultiMC, Prism, Modrinth, and Vanilla via `%USERPROFILE%\speedrunigt\latest_world.json` (with `--world` and `--saves` overrides).
 
 ---
 
@@ -20,75 +53,47 @@ Styled after the classic **AATool** End-sky starfield and teal/gold frame art ae
                              [Twitch Extension UI (Vanilla ES2022 + CSS, 100% CSP-safe)]
                                ├── video_component.html  (Collapsible on-screen tab on desktop stream)
                                ├── panel.html            (Below-stream panel & Twitch Mobile)
-                               └── config.html           (Broadcaster setup & pairing token)
+                               └── config.html           (Broadcaster setup & 1-Click Setup Code)
 ```
-
-### Why It's 100% Speedrun.com / MCSR Legal
-- **Zero Minecraft mods required** — the Companion App runs externally and reads only player save files (`level.dat` Inventory/EnderItems/Dimension/Health, `advancements/<uuid>.json`, `stats/<uuid>.json`, `speedrunigt/record.json`, and `logs/latest.log`).
-- Never reads chunk `.mca` region files, world seeds, or coordinates.
-- Auto-discovers your active 1.16.1 world across MultiMC, Prism, Modrinth, and Vanilla via `%USERPROFILE%\speedrunigt\latest_world.json` (with `--world` and `--saves` overrides).
 
 ---
 
-## Quick Start (Test Locally in 30 Seconds)
+## Local Development
 
-Requires **.NET 9 SDK** (zero `npm` or NuGet installs needed!).
+Requires **.NET 9 SDK** (zero `npm` or NuGet installs needed).
 
 ### 1. Run with the Built-In 1.16.1 Demo Simulator
 ```powershell
 .\scripts\run-demo.ps1
 ```
-Then open:
-**http://localhost:5177/local_preview.html**
-
-In the Local Preview toolbar you can:
-- Switch between **Video Component Overlay (16:9)**, **Mobile/Panel (360px)**, and **Broadcaster Config**
-- Click **Hide / AA 1.16.1** to test the collapsible on-screen tab
-- Click **Demo: +1 Event / Pause / Reset** to watch live advancements, biomes, cats, mobs, foods, and shulker items update in real time
-- Drag the **Stream Delay slider** (`0s–15s`) to test spoiler-free Twitch latency syncing
+Then open **http://localhost:5177/local_preview.html**.
 
 ### 2. Run Against Live Minecraft 1.16.1 Worlds
 Start the EBS in one terminal:
 ```powershell
 dotnet run --project ebs
 ```
-Start the Companion Watcher in another terminal (auto-detects your active SpeedRunIGT world, or pass `-World` / `-Saves`):
+Start the Companion Watcher in another terminal:
 ```powershell
 .\scripts\run-live.ps1
 ```
-*(Note: Minecraft Java saves `level.dat` and `advancements/*.json` on auto-save or Esc/pause, while `latest.log` updates completed advancements instantaneously.)*
+*(Note: Minecraft Java flushes `level.dat` and `advancements/*.json` on auto-save or Esc/pause, while `logs/latest.log` updates completed advancements immediately.)*
 
-### 3. Run Automated Verification Tests
+### 3. Build Standalone Companion `.exe` & Package Twitch Extension ZIP
+```powershell
+.\scripts\build-companion-exe.ps1
+.\scripts\package-twitch-extension.ps1
+```
+
+### 4. Run Automated Verification Tests
 ```powershell
 dotnet run --project tests
 ```
 
 ---
 
-## Deploying to Twitch Developer Console
+## Assets, Licensing & Disclaimer
 
-1. **Package the Twitch Extension ZIP:**
-   ```powershell
-   .\scripts\package-twitch-extension.ps1
-   ```
-   This creates `dist\mc-aa-1161-twitch-extension.zip` (CSP-clean, ~35 KB, excluding local preview files).
-
-2. **Host the EBS over HTTPS/WSS** (e.g., Railway, Fly.io, Render, Azure App Service, or a VPS behind Caddy/Nginx) with these environment variables:
-   - `PORT=5177` (or host default)
-   - `TWITCH_EXT_CLIENT_ID=<your-extension-client-id>`
-   - `TWITCH_EXT_SECRET=<your-base64-extension-secret>`
-   - `TWITCH_OWNER_USER_ID=<your-twitch-numeric-user-id>`
-   - `TWITCH_ALLOW_LOCAL_DEV=false`
-
-3. **Configure in the Twitch Developer Console:**
-   - **Extension Types:** Enable **Video - Component** (`video_component.html`), **Panel** (`panel.html`), and **Mobile** (`panel.html`)
-   - **Config Path:** `config.html`
-   - **Capabilities -> Allowlist for URL Fetching Domains:** Add your EBS HTTPS domain (`https://your-ebs-domain.com`)
-   - **Files -> Upload Assets:** Upload `dist\mc-aa-1161-twitch-extension.zip`
-
-4. **Streamer Onboarding:**
-   - Broadcaster activates the extension -> opens **Configure** (`config.html`) -> enters their EBS URL, PB, category, and copies the Companion App command with their private pairing token!
-   - Optional: publish a standalone Windows `.exe` for streamers:
-     ```powershell
-     dotnet publish companion\McAaCompanion.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
-     ```
+- **Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.**
+- All in-extension artwork uses 100% original pixel art or open-licensed community textures (**CC-BY-SA-4.0**, **CC-BY-4.0**, and **SIL OFL 1.1**). See [`extension/ASSETS_LICENSE.md`](extension/ASSETS_LICENSE.md) for complete credits and license attributions.
+- Privacy Policy: [`docs/PRIVACY_POLICY.md`](docs/PRIVACY_POLICY.md)
