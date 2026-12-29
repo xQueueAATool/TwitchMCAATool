@@ -31,8 +31,12 @@ builder.Services.AddSingleton(new TwitchAuthOptions
     OwnerUserId = twitchOwnerId,
     AllowLocalDevBypass = allowLocalDev
 });
+var pairingEpoch = Environment.GetEnvironmentVariable("PAIRING_TOKEN_EPOCH");
 builder.Services.AddSingleton<TwitchAuthService>();
-builder.Services.AddSingleton(_ => new PairingTokenService(seedLocalDevToken: allowLocalDev));
+builder.Services.AddSingleton(_ => new PairingTokenService(
+    seedLocalDevToken: allowLocalDev,
+    extensionSecretBase64: twitchSecret,
+    tokenEpoch: pairingEpoch));
 builder.Services.AddSingleton<RunStateStore>();
 builder.Services.AddSingleton<HttpClient>();
 builder.Services.AddSingleton<WorldRecordsService>();

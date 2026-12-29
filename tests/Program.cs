@@ -25,6 +25,7 @@ public static class Program
         RunTest("1.16.1 vanilla advancements + SpeedRunIGT + latest.log parsing", TestAdvancementsAndSpeedRunIgt);
         RunTest("DemoRunSimulator progresses cleanly to 80/80", TestDemoSimulatorCompletion);
         RunTest("Twitch HS256 JWT sign/verify + tamper & expiry rejection", TestTwitchJwtAuth);
+        RunTest("Stateless HMAC pairing tokens survive EBS restarts & rotation", TestStatelessPairingTokens);
         RunTest("EBS delta diffing & Twitch PubSub <5KB payload guard", TestEbsDeltaAndPubSubLimit);
         RunTest("Twitch Extension CSP compliance audit (zero inline JS/handlers)", TestExtensionCspCompliance);
         RunTest("AATool 1.16.1 sprite manifest 100% coverage & Fishkill/Elytra milestones", TestSpriteManifestAndMilestones);
@@ -286,6 +287,35 @@ public static class Program
         var ebsJwt = auth.SignEbsPubSubJwt("123456");
         var verifiedEbs = auth.VerifyJwt(ebsJwt);
         Assert(verifiedEbs != null && verifiedEbs.Role == "external" && verifiedEbs.ChannelId == "123456", "Outbound EBS JWT invalid");
+    }
+
+    private static void TestStatelessPairingTokens()
+    {
+        var secretB64 = Convert.ToBase64String(Encoding.UTF8.GetBytes("super-secret-twitch-extension-key-32b!"));
+        var beforeRestart = new PairingTokenService(seedLocalDevToken: false, extensionSecretBase64: secretB64);
+        var tokenA = beforeRestart.GetOrCreateToken("113282233");
+        var tokenB = beforeRestart.GetOrCreateToken("999999999");
+
+        Assert(!string.IsNullOrWhiteSpace(tokenA) && tokenA.Length >= 32, "Deterministic token too short");
+        Assert(tokenA != tokenB, "Different channels must receive distinct pairing tokens");
+        Assert(beforeRestart.Validate("113282233", tokenA), "Token A failed validation before restart");
+        Assert(!beforeRestart.Validate("999999999", tokenA), "Token A must not validate for channel B");
+        Assert(!beforeRestart.Validate("113282233", tokenA + "x"), "Tampered token must fail validation");
+
+        // Simulate a Render cold start / restart (brand-new PairingTokenService with empty RAM!)
+        var afterRestart = new PairingTokenService(seedLocalDevToken: false, extensionSecretBase64: secretB64);
+        Assert(afterRestart.GetOrCreateToken("113282233") == tokenA, "Deterministic token changed across EBS restart!");
+        Assert(afterRestart.Validate("113282233", tokenA), "Token A failed validation after EBS restart!");
+
+        // Simulate token rotation + survival across another restart
+        var rotated = afterRestart.RotateToken("113282233");
+        Assert(rotated != tokenA && rotated.StartsWith("r1."), "Rotated token format invalid");
+        Assert(afterRestart.Validate("113282233", rotated), "Rotated token must validate immediately");
+        Assert(!afterRestart.Validate("113282233", tokenA), "Old token must be rejected while process is running after rotate");
+
+        var afterSecondRestart = new PairingTokenService(seedLocalDevToken: false, extensionSecretBase64: secretB64);
+        Assert(afterSecondRestart.Validate("113282233", rotated), "Rotated token must survive Render restart!");
+        Assert(!afterSecondRestart.Validate("999999999", rotated), "Rotated token must not cross channels!");
     }
 
     private static void TestEbsDeltaAndPubSubLimit()
