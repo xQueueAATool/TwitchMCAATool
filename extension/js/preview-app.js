@@ -29,7 +29,7 @@ function renderView() {
     stage.innerHTML = `
       <div class="stream-canvas">
         <div class="stream-watermark">SIMULATED 16:9 STREAM — OBS BROWSER SOURCE OVERLAY (COLUMN)</div>
-        <iframe id="ext-frame" class="preview-iframe" src="obs_overlay.html?channel=demo-channel&layout=col&bg=pill"></iframe>
+        <iframe id="ext-frame" class="preview-iframe" src="obs_overlay.html?channel=demo-channel&layout=col"></iframe>
       </div>`;
   } else if (currentView === 'panel') {
     stage.innerHTML = `
