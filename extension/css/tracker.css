@@ -118,6 +118,18 @@ body.mode-config {
   padding: 12px;
 }
 
+.component-root.anchor-right {
+  justify-content: flex-end;
+}
+
+.component-root.anchor-bottom {
+  align-items: flex-end;
+}
+
+.component-root.anchor-center-y {
+  align-items: center;
+}
+
 .dock-toggle-tab {
   pointer-events: auto;
   display: inline-flex;
@@ -200,14 +212,58 @@ body.mode-config {
   background: #777777;
 }
 
-/* Collapsed Left Stack: Compact Toast + Frameless Floating AATool Mini-HUD */
+/* Collapsed Stack: Draggable Toast + Smart-Flipping Floating AATool Mini-HUD */
 .dock-collapsed-stack {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 20;
   pointer-events: none;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
   max-width: calc(100vw - 24px);
+}
+
+.dock-collapsed-stack.dock-flip-right {
+  align-items: flex-end;
+}
+
+.dock-collapsed-stack.dock-flip-bottom {
+  flex-direction: column-reverse;
+}
+
+.dock-collapsed-stack.is-dragging {
+  opacity: 0.92;
+  cursor: grabbing;
+}
+
+.dock-collapsed-stack.is-dragging .dock-toggle-tab,
+.dock-collapsed-stack.is-dragging .dock-drag-handle {
+  cursor: grabbing;
+}
+
+.dock-drag-handle {
+  padding: 3px 4px;
+  font-size: 9px;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+  letter-spacing: -1px;
+  opacity: 0.78;
+}
+
+.dock-drag-handle:hover {
+  opacity: 1;
+}
+
+.dock-flip-right .dock-toast-row {
+  flex-direction: row-reverse;
+}
+
+.dock-flip-right .pinned-hud-strip.layout-horizontal {
+  justify-content: flex-end;
 }
 
 .dock-collapsed-stack.hidden {

@@ -54,10 +54,22 @@
           </span>
         </label>
 
-        <label class="field-label" style="grid-column: 1 / -1; justify-content:center">
+        <label class="field-label">
+          Default Button Position on Stream
+          <select id="cfg-hud-position" class="field-select">
+            <option value="top-left">Top Left (Default)</option>
+            <option value="top-right">Top Right</option>
+            <option value="bottom-left">Bottom Left</option>
+            <option value="bottom-right">Bottom Right</option>
+            <option value="center-left">Center Left</option>
+            <option value="center-right">Center Right</option>
+          </select>
+        </label>
+
+        <label class="field-label" style="justify-content:center">
           <span>
             <input id="cfg-obs-active" type="checkbox" />
-            I'm using the OBS overlay on stream (hides duplicate pinned HUD on Twitch by default)
+            I'm using the OBS overlay on stream (hides duplicate pinned HUD on Twitch)
           </span>
         </label>
 

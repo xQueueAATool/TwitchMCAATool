@@ -13,6 +13,7 @@ public sealed class ChannelConfig
     [JsonPropertyName("extraDelaySeconds")] public int ExtraDelaySeconds { get; set; }
     [JsonPropertyName("defaultTab")] public string DefaultTab { get; set; } = "overview";
     [JsonPropertyName("obsOverlayActive")] public bool ObsOverlayActive { get; set; }
+    [JsonPropertyName("hudPosition")] public string HudPosition { get; set; } = "top-left";
     [JsonPropertyName("updatedAtUnixMs")] public long UpdatedAtUnixMs { get; set; }
 }
 

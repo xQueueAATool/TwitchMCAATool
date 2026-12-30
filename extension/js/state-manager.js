@@ -54,7 +54,8 @@ export class TrackerStateManager {
       personalBestMs: 0,
       personalBestFormatted: '',
       spoilerDelayEnabled: true,
-      obsOverlayActive: false
+      obsOverlayActive: false,
+      hudPosition: 'top-left'
     };
     this.connected = false;
     this.effectiveDelaySec = 0;
@@ -77,6 +78,7 @@ export class TrackerStateManager {
     this.showPinnedHud = savedHud.showPinnedHud;
     this.pinnedHudLayout = savedHud.pinnedHudLayout; // 'vertical' | 'horizontal'
     this.pinnedIds = new Set(savedHud.pinnedIds);
+    this.dockPos = savedHud.dockPos; // null (use broadcaster preset) | { xPct, yPct }
   }
 
   _loadHudPrefs() {
@@ -84,6 +86,7 @@ export class TrackerStateManager {
       hasExplicitHudPref: false,
       showPinnedHud: true,
       pinnedHudLayout: 'horizontal',
+      dockPos: null,
       pinnedIds: [
         'pickup:beacon_blocks',
         'pickup:debris_tnt',
@@ -98,10 +101,18 @@ export class TrackerStateManager {
       const raw = window.localStorage?.getItem('mc_aa_1161_pinned_hud');
       if (!raw) return defaults;
       const parsed = JSON.parse(raw);
+      let dockPos = null;
+      if (parsed.dockPos && typeof parsed.dockPos.xPct === 'number' && typeof parsed.dockPos.yPct === 'number') {
+        dockPos = {
+          xPct: Math.max(0, Math.min(100, parsed.dockPos.xPct)),
+          yPct: Math.max(0, Math.min(100, parsed.dockPos.yPct))
+        };
+      }
       return {
         hasExplicitHudPref: typeof parsed.hasExplicitHudPref === 'boolean' ? parsed.hasExplicitHudPref : false,
         showPinnedHud: typeof parsed.showPinnedHud === 'boolean' ? parsed.showPinnedHud : defaults.showPinnedHud,
         pinnedHudLayout: parsed.pinnedHudLayout === 'horizontal' ? 'horizontal' : 'vertical',
+        dockPos,
         pinnedIds: Array.isArray(parsed.pinnedIds) ? parsed.pinnedIds : defaults.pinnedIds
       };
     } catch {
@@ -116,11 +127,46 @@ export class TrackerStateManager {
         hasExplicitHudPref: this.hasExplicitHudPref,
         showPinnedHud: this.showPinnedHud,
         pinnedHudLayout: this.pinnedHudLayout,
+        dockPos: this.dockPos,
         pinnedIds: Array.from(this.pinnedIds)
       }));
     } catch {
       // Ignore restricted iframe storage
     }
+  }
+
+  setDockPos(xPct, yPct) {
+    this.dockPos = {
+      xPct: Math.max(0, Math.min(100, xPct)),
+      yPct: Math.max(0, Math.min(100, yPct))
+    };
+    this.saveHudPrefs(false);
+  }
+
+  resetDockPos() {
+    this.dockPos = null;
+    this.saveHudPrefs(false);
+  }
+
+  getEffectiveDockAnchor() {
+    if (this.dockPos) {
+      return {
+        mode: 'custom',
+        xPct: this.dockPos.xPct,
+        yPct: this.dockPos.yPct,
+        alignRight: this.dockPos.xPct > 55,
+        alignBottom: this.dockPos.yPct > 65,
+        alignCenterY: false
+      };
+    }
+    const preset = this.config?.hudPosition || 'top-left';
+    return {
+      mode: 'preset',
+      preset,
+      alignRight: preset.endsWith('-right'),
+      alignBottom: preset.startsWith('bottom-'),
+      alignCenterY: preset.startsWith('center-')
+    };
   }
 
   togglePin(pinKey) {

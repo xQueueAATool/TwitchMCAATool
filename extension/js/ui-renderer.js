@@ -34,6 +34,8 @@ export class UiRenderer {
     this._lastModalHtml = null;
     this._lastMainTab = null;
     this._suppressScrollReset = false;
+    this._suppressNextToggleClick = false;
+    this._dragState = null;
     this._bindDelegatedEvents();
   }
 
@@ -44,6 +46,10 @@ export class UiRenderer {
       const action = btn.dataset.action;
 
       if (action === 'toggle-dock') {
+        if (this._suppressNextToggleClick) {
+          this._suppressNextToggleClick = false;
+          return;
+        }
         this.state.isExpanded = !this.state.isExpanded;
         this.render();
       } else if (action === 'toggle-pinned-hud') {
@@ -157,6 +163,131 @@ export class UiRenderer {
       const tip = this.root.querySelector('#mc-hover-tooltip');
       if (tip) tip.classList.add('hidden');
     });
+
+    // Double-click drag grip to reset back to broadcaster's default button position
+    this.root.addEventListener('dblclick', (ev) => {
+      if (!ev.target.closest('[data-action="drag-dock"]')) return;
+      this.state.resetDockPos();
+      this._applyDockPosition();
+    });
+
+    // Smooth drag-and-drop repositioning of the collapsed AA 1.16.1 button (via grip or >6px drag on toggle button)
+    this.root.addEventListener('pointerdown', (ev) => {
+      if (this.mode !== 'component' || this.state.isExpanded || ev.button !== 0) return;
+      const grip = ev.target.closest('[data-action="drag-dock"]');
+      const toggleBtn = ev.target.closest('[data-action="toggle-dock"]');
+      if (!grip && !toggleBtn) return;
+
+      const dockEl = this.root.querySelector('[data-slot="dock"]');
+      if (!dockEl) return;
+
+      const rect = dockEl.getBoundingClientRect();
+      this._dragState = {
+        pointerId: ev.pointerId,
+        isGrip: Boolean(grip),
+        startX: ev.clientX,
+        startY: ev.clientY,
+        offsetX: ev.clientX - rect.left,
+        offsetY: ev.clientY - rect.top,
+        moved: false
+      };
+      if (grip) {
+        ev.preventDefault();
+        dockEl.classList.add('is-dragging');
+      }
+    });
+
+    window.addEventListener('pointermove', (ev) => {
+      const d = this._dragState;
+      if (!d || ev.pointerId !== d.pointerId) return;
+
+      const dx = ev.clientX - d.startX;
+      const dy = ev.clientY - d.startY;
+      if (!d.moved && Math.hypot(dx, dy) < 6 && !d.isGrip) return;
+
+      const dockEl = this.root.querySelector('[data-slot="dock"]');
+      if (!dockEl) return;
+
+      d.moved = true;
+      dockEl.classList.add('is-dragging');
+      const pad = 6;
+      const vw = Math.max(100, window.innerWidth);
+      const vh = Math.max(100, window.innerHeight);
+      const maxX = Math.max(pad, vw - dockEl.offsetWidth - pad);
+      const maxY = Math.max(pad, vh - dockEl.offsetHeight - pad);
+      const clampedX = Math.max(pad, Math.min(maxX, ev.clientX - d.offsetX));
+      const clampedY = Math.max(pad, Math.min(maxY, ev.clientY - d.offsetY));
+
+      dockEl.style.left = `${clampedX}px`;
+      dockEl.style.top = `${clampedY}px`;
+      dockEl.style.right = 'auto';
+      dockEl.style.bottom = 'auto';
+      dockEl.style.transform = 'none';
+
+      const xPct = (clampedX / Math.max(1, maxX)) * 100;
+      const yPct = (clampedY / Math.max(1, maxY)) * 100;
+      this.state.dockPos = { xPct, yPct };
+      dockEl.classList.toggle('dock-flip-right', xPct > 55);
+      dockEl.classList.toggle('dock-flip-bottom', yPct > 65);
+    });
+
+    const endDrag = (ev) => {
+      const d = this._dragState;
+      if (!d || ev.pointerId !== d.pointerId) return;
+      const dockEl = this.root.querySelector('[data-slot="dock"]');
+      dockEl?.classList.remove('is-dragging');
+      if (d.moved) {
+        if (!d.isGrip) this._suppressNextToggleClick = true;
+        this.state.saveHudPrefs(false);
+        this._applyDockPosition();
+      }
+      this._dragState = null;
+    };
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+    window.addEventListener('resize', () => this._applyDockPosition());
+  }
+
+  _applyDockPosition() {
+    if (this.mode !== 'component') return;
+    const compRoot = this.root.querySelector('.component-root');
+    const dockEl = this.root.querySelector('[data-slot="dock"]');
+    if (!compRoot || !dockEl) return;
+
+    const anchor = this.state.getEffectiveDockAnchor();
+    compRoot.classList.toggle('anchor-right', anchor.alignRight);
+    compRoot.classList.toggle('anchor-bottom', anchor.alignBottom);
+    compRoot.classList.toggle('anchor-center-y', anchor.alignCenterY);
+
+    if (this.state.isExpanded) return;
+
+    dockEl.classList.toggle('dock-flip-right', anchor.alignRight);
+    dockEl.classList.toggle('dock-flip-bottom', anchor.alignBottom);
+
+    if (anchor.mode === 'custom') {
+      const pad = 6;
+      const maxX = Math.max(pad, window.innerWidth - dockEl.offsetWidth - pad);
+      const maxY = Math.max(pad, window.innerHeight - dockEl.offsetHeight - pad);
+      const px = Math.max(pad, Math.min(maxX, (anchor.xPct / 100) * maxX));
+      const py = Math.max(pad, Math.min(maxY, (anchor.yPct / 100) * maxY));
+      dockEl.style.left = `${px}px`;
+      dockEl.style.top = `${py}px`;
+      dockEl.style.right = 'auto';
+      dockEl.style.bottom = 'auto';
+      dockEl.style.transform = 'none';
+    } else {
+      dockEl.style.left = anchor.alignRight ? 'auto' : '12px';
+      dockEl.style.right = anchor.alignRight ? '12px' : 'auto';
+      if (anchor.alignCenterY) {
+        dockEl.style.top = '50%';
+        dockEl.style.bottom = 'auto';
+        dockEl.style.transform = 'translateY(-50%)';
+      } else {
+        dockEl.style.top = anchor.alignBottom ? 'auto' : '12px';
+        dockEl.style.bottom = anchor.alignBottom ? '12px' : 'auto';
+        dockEl.style.transform = 'none';
+      }
+    }
   }
 
   _positionHoverTooltip(tip, ev) {
@@ -302,11 +433,15 @@ export class UiRenderer {
             this._lastDockHtml = '';
             dockEl.innerHTML = '';
           }
+          this._applyDockPosition();
         } else {
           const pinnedEntries = this.state.showPinnedHud ? this.state.getPinnedHudEntries() : [];
           const nextDockHtml = `
             <div class="dock-toast-row">
-              <button class="dock-toggle-tab" data-action="toggle-dock" title="Open 1.16.1 All Advancements Tracker">
+              <button class="mc-btn mini-hud-ctrl dock-drag-handle"
+                      data-action="drag-dock"
+                      title="Drag to move button anywhere (double-click to reset)">⋮⋮</button>
+              <button class="dock-toggle-tab" data-action="toggle-dock" title="Open tracker (drag to move anywhere)">
                 ${renderAdvancementIcon('minecraft:story/root', 'grass_block', '')}
                 <div class="toast-text-col">
                   <div class="toast-top-line">
@@ -353,6 +488,7 @@ export class UiRenderer {
             this._lastDockHtml = nextDockHtml;
             dockEl.innerHTML = nextDockHtml;
           }
+          this._applyDockPosition();
         }
       }
     }

@@ -121,6 +121,7 @@ async function loadConfig() {
       el('cfg-delay-enabled').checked = Boolean(data.config.spoilerDelayEnabled);
       el('cfg-extra-delay').value = String(data.config.extraDelaySeconds || 0);
       if (el('cfg-obs-active')) el('cfg-obs-active').checked = Boolean(data.config.obsOverlayActive);
+      if (el('cfg-hud-position')) el('cfg-hud-position').value = data.config.hudPosition || 'top-left';
     }
     currentPairingToken = data.pairingToken || '';
     el('cfg-token').value = currentPairingToken || '(Broadcaster auth required)';
@@ -145,6 +146,7 @@ async function saveConfig(ev) {
     spoilerDelayEnabled: el('cfg-delay-enabled').checked,
     extraDelaySeconds: Number(el('cfg-extra-delay').value || 0),
     obsOverlayActive: Boolean(el('cfg-obs-active')?.checked),
+    hudPosition: el('cfg-hud-position')?.value || 'top-left',
     defaultTab: 'overview'
   };
 
@@ -159,11 +161,12 @@ async function saveConfig(ev) {
     });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
 
-    // Persist EBS URL & OBS overlay mode in Twitch Broadcaster Configuration Service when running inside Twitch
+    // Persist EBS URL, OBS mode & default button position in Twitch Broadcaster Configuration Service
     if (window.Twitch?.ext?.configuration?.set) {
       window.Twitch.ext.configuration.set('broadcaster', '1', JSON.stringify({
         ebsUrl: ebsBaseUrl,
-        obsOverlayActive: payload.obsOverlayActive
+        obsOverlayActive: payload.obsOverlayActive,
+        hudPosition: payload.hudPosition
       }));
     }
 
@@ -247,6 +250,9 @@ function init() {
           if (parsed.ebsUrl) ebsBaseUrl = parsed.ebsUrl.replace(/\/$/, '');
           if (typeof parsed.obsOverlayActive === 'boolean' && el('cfg-obs-active')) {
             el('cfg-obs-active').checked = parsed.obsOverlayActive;
+          }
+          if (parsed.hudPosition && el('cfg-hud-position')) {
+            el('cfg-hud-position').value = parsed.hudPosition;
           }
         }
       } catch {

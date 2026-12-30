@@ -88,8 +88,11 @@ export class TwitchBridge {
         if (cfgContent) {
           const parsed = JSON.parse(cfgContent);
           if (parsed.ebsUrl) this.ebsBaseUrl = parsed.ebsUrl.replace(/\/$/, '');
-          if (typeof parsed.obsOverlayActive === 'boolean') {
-            this.handlers.onConfig?.({ obsOverlayActive: parsed.obsOverlayActive });
+          const cfgUpdate = {};
+          if (typeof parsed.obsOverlayActive === 'boolean') cfgUpdate.obsOverlayActive = parsed.obsOverlayActive;
+          if (parsed.hudPosition) cfgUpdate.hudPosition = parsed.hudPosition;
+          if (Object.keys(cfgUpdate).length > 0) {
+            this.handlers.onConfig?.(cfgUpdate);
           }
         }
       } catch {

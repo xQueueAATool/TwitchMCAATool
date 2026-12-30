@@ -267,6 +267,9 @@ app.MapPost("/api/config/{channelId}", async (string channelId, HttpRequest req,
         session.Config.ExtraDelaySeconds = Math.Clamp(incoming.ExtraDelaySeconds, 0, 30);
         session.Config.DefaultTab = incoming.DefaultTab;
         session.Config.ObsOverlayActive = incoming.ObsOverlayActive;
+        session.Config.HudPosition = incoming.HudPosition is "top-left" or "top-right" or "bottom-left" or "bottom-right" or "center-left" or "center-right"
+            ? incoming.HudPosition
+            : "top-left";
         session.Config.UpdatedAtUnixMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
     }
 
