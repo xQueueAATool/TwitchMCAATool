@@ -19,6 +19,18 @@ function renderView() {
         <div class="stream-watermark">SIMULATED 16:9 TWITCH STREAM — MINECRAFT 1.16.1 ALL ADVANCEMENTS</div>
         <iframe id="ext-frame" class="preview-iframe" src="video_component.html?channel=demo-channel&expanded=1&delay=${delay}"></iframe>
       </div>`;
+  } else if (currentView === 'obs') {
+    stage.innerHTML = `
+      <div class="stream-canvas">
+        <div class="stream-watermark">SIMULATED 16:9 STREAM — OBS BROWSER SOURCE OVERLAY (ROW)</div>
+        <iframe id="ext-frame" class="preview-iframe" src="obs_overlay.html?channel=demo-channel&layout=row"></iframe>
+      </div>`;
+  } else if (currentView === 'obs-col') {
+    stage.innerHTML = `
+      <div class="stream-canvas">
+        <div class="stream-watermark">SIMULATED 16:9 STREAM — OBS BROWSER SOURCE OVERLAY (COLUMN)</div>
+        <iframe id="ext-frame" class="preview-iframe" src="obs_overlay.html?channel=demo-channel&layout=col&bg=pill"></iframe>
+      </div>`;
   } else if (currentView === 'panel') {
     stage.innerHTML = `
       <div class="panel-preview-frame">

@@ -53,16 +53,20 @@ var app = builder.Build();
 app.UseCors();
 app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(20) });
 
-// Serve the Twitch Extension frontend statically for local testing & preview
+// Serve the Twitch Extension frontend statically (OBS overlay in prod; full preview locally)
 var extensionRoot = ResolveExtensionDirectory(app.Environment.ContentRootPath);
+var hasLocalPreviewFile = extensionRoot != null && File.Exists(Path.Combine(extensionRoot, "local_preview.html"));
 if (extensionRoot != null && Directory.Exists(extensionRoot))
 {
     var provider = new PhysicalFileProvider(extensionRoot);
-    app.UseDefaultFiles(new DefaultFilesOptions
+    if (allowLocalDev && hasLocalPreviewFile)
     {
-        FileProvider = provider,
-        DefaultFileNames = ["local_preview.html"]
-    });
+        app.UseDefaultFiles(new DefaultFilesOptions
+        {
+            FileProvider = provider,
+            DefaultFileNames = ["local_preview.html"]
+        });
+    }
     app.UseStaticFiles(new StaticFileOptions
     {
         FileProvider = provider,
@@ -82,8 +86,8 @@ if (extensionRoot != null && Directory.Exists(extensionRoot))
     });
 }
 
-// Standalone landing page when deployed as a production EBS without local extension static files
-if (extensionRoot == null || !Directory.Exists(extensionRoot))
+// Standalone landing page when deployed as a production EBS
+if (!allowLocalDev || !hasLocalPreviewFile)
 {
     app.MapGet("/", () => Results.Content("""
 <!DOCTYPE html>
@@ -95,6 +99,7 @@ if (extensionRoot == null || !Directory.Exists(extensionRoot))
   <h1>1.16.1 All Advancements Tracker — EBS</h1>
   <p>Extension Backend Service is online.</p>
   <ul>
+    <li><a href="/obs_overlay.html?channel=demo-channel">OBS Browser Source Overlay (/obs_overlay.html?channel=&lt;id&gt;)</a></li>
     <li><a href="/api/health">Health Check (/api/health)</a></li>
     <li><a href="/privacy">Privacy Policy (/privacy)</a></li>
   </ul>
@@ -261,6 +266,7 @@ app.MapPost("/api/config/{channelId}", async (string channelId, HttpRequest req,
         session.Config.SpoilerDelayEnabled = incoming.SpoilerDelayEnabled;
         session.Config.ExtraDelaySeconds = Math.Clamp(incoming.ExtraDelaySeconds, 0, 30);
         session.Config.DefaultTab = incoming.DefaultTab;
+        session.Config.ObsOverlayActive = incoming.ObsOverlayActive;
         session.Config.UpdatedAtUnixMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
     }
 

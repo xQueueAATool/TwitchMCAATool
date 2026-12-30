@@ -53,7 +53,8 @@ export class TrackerStateManager {
       category: 'rsg',
       personalBestMs: 0,
       personalBestFormatted: '',
-      spoilerDelayEnabled: true
+      spoilerDelayEnabled: true,
+      obsOverlayActive: false
     };
     this.connected = false;
     this.effectiveDelaySec = 0;
@@ -72,6 +73,7 @@ export class TrackerStateManager {
 
     // On-Screen Pinned Mini-HUD (visible even when the main window is closed!)
     const savedHud = this._loadHudPrefs();
+    this.hasExplicitHudPref = savedHud.hasExplicitHudPref;
     this.showPinnedHud = savedHud.showPinnedHud;
     this.pinnedHudLayout = savedHud.pinnedHudLayout; // 'vertical' | 'horizontal'
     this.pinnedIds = new Set(savedHud.pinnedIds);
@@ -79,6 +81,7 @@ export class TrackerStateManager {
 
   _loadHudPrefs() {
     const defaults = {
+      hasExplicitHudPref: false,
       showPinnedHud: true,
       pinnedHudLayout: 'horizontal',
       pinnedIds: [
@@ -96,6 +99,7 @@ export class TrackerStateManager {
       if (!raw) return defaults;
       const parsed = JSON.parse(raw);
       return {
+        hasExplicitHudPref: typeof parsed.hasExplicitHudPref === 'boolean' ? parsed.hasExplicitHudPref : false,
         showPinnedHud: typeof parsed.showPinnedHud === 'boolean' ? parsed.showPinnedHud : defaults.showPinnedHud,
         pinnedHudLayout: parsed.pinnedHudLayout === 'horizontal' ? 'horizontal' : 'vertical',
         pinnedIds: Array.isArray(parsed.pinnedIds) ? parsed.pinnedIds : defaults.pinnedIds
@@ -105,9 +109,11 @@ export class TrackerStateManager {
     }
   }
 
-  saveHudPrefs() {
+  saveHudPrefs(markExplicit = false) {
+    if (markExplicit) this.hasExplicitHudPref = true;
     try {
       window.localStorage?.setItem('mc_aa_1161_pinned_hud', JSON.stringify({
+        hasExplicitHudPref: this.hasExplicitHudPref,
         showPinnedHud: this.showPinnedHud,
         pinnedHudLayout: this.pinnedHudLayout,
         pinnedIds: Array.from(this.pinnedIds)

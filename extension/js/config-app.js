@@ -47,6 +47,55 @@ function updateCompanionCommand() {
   el('companion-cmd').textContent = `AA116-${encodeBase64Url(JSON.stringify(payload))}`;
 }
 
+function updateObsUrl() {
+  const outEl = el('obs-url-output');
+  if (!outEl) return;
+
+  const layout = el('obs-layout')?.value || 'row';
+  const scale = el('obs-scale')?.value || '1';
+  const bg = el('obs-bg')?.value || 'none';
+  const badge = el('obs-badge')?.checked ?? true;
+  const timer = el('obs-timer')?.checked ?? true;
+  const label = el('obs-label')?.checked ?? true;
+  const selected = Array.from(document.querySelectorAll('[data-obs-item]:checked'))
+    .map((chk) => chk.dataset.obsItem)
+    .filter(Boolean);
+
+  const q = new URLSearchParams();
+  q.set('channel', channelId);
+  if (layout !== 'row') q.set('layout', layout);
+  if (scale !== '1') q.set('scale', scale);
+  if (bg !== 'none') q.set('bg', bg);
+  if (!badge) q.set('badge', '0');
+  if (!timer) q.set('timer', '0');
+  if (!label) q.set('label', '0');
+
+  const defaultItems = ['beacon', 'debris', 'skulls', 'shells', 'trident', 'god_apple', 'hives'];
+  const isDefault = selected.length === defaultItems.length && defaultItems.every((x, i) => selected[i] === x);
+  if (!isDefault) {
+    q.set('items', selected.length > 0 ? selected.join(',') : 'none');
+  }
+
+  outEl.textContent = `${ebsBaseUrl}/obs_overlay.html?${q.toString()}`;
+
+  const hintEl = el('obs-size-hint');
+  if (hintEl) {
+    const s = Number(scale) || 1;
+    const baseW = layout === 'col' ? 120 : ((badge ? 165 : 0) + selected.length * 66 + 24);
+    const baseH = layout === 'col' ? ((badge ? 56 : 0) + selected.length * 64 + 20) : (label ? 92 : 66);
+    hintEl.textContent = `Recommended OBS size: ${Math.max(120, Math.round(baseW * s))} × ${Math.max(60, Math.round(baseH * s))} px`;
+  }
+}
+
+function copyObsUrl() {
+  const txt = el('obs-url-output')?.textContent || '';
+  if (!txt) return;
+  navigator.clipboard?.writeText(txt).then(
+    () => setStatus('Copied OBS Browser Source URL! Paste it into OBS -> Add -> Browser.'),
+    () => setStatus('Select and copy the OBS URL manually.', true)
+  );
+}
+
 function setStatus(msg, isError = false) {
   const s = el('cfg-status');
   s.textContent = msg;
@@ -71,13 +120,16 @@ async function loadConfig() {
       el('cfg-pb').value = data.config.personalBestFormatted || '';
       el('cfg-delay-enabled').checked = Boolean(data.config.spoilerDelayEnabled);
       el('cfg-extra-delay').value = String(data.config.extraDelaySeconds || 0);
+      if (el('cfg-obs-active')) el('cfg-obs-active').checked = Boolean(data.config.obsOverlayActive);
     }
     currentPairingToken = data.pairingToken || '';
     el('cfg-token').value = currentPairingToken || '(Broadcaster auth required)';
     el('cfg-conn-status').textContent = data.companionConnected ? 'Connected (Live)' : 'Not connected yet';
     updateCompanionCommand();
+    updateObsUrl();
   } catch (err) {
     setStatus(`Could not load config from EBS: ${err.message}`, true);
+    updateObsUrl();
   }
 }
 
@@ -92,6 +144,7 @@ async function saveConfig(ev) {
     personalBestMs: parsePbToMs(el('cfg-pb').value),
     spoilerDelayEnabled: el('cfg-delay-enabled').checked,
     extraDelaySeconds: Number(el('cfg-extra-delay').value || 0),
+    obsOverlayActive: Boolean(el('cfg-obs-active')?.checked),
     defaultTab: 'overview'
   };
 
@@ -106,12 +159,16 @@ async function saveConfig(ev) {
     });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
 
-    // Persist EBS URL in Twitch Broadcaster Configuration Service when running inside Twitch
+    // Persist EBS URL & OBS overlay mode in Twitch Broadcaster Configuration Service when running inside Twitch
     if (window.Twitch?.ext?.configuration?.set) {
-      window.Twitch.ext.configuration.set('broadcaster', '1', JSON.stringify({ ebsUrl: ebsBaseUrl }));
+      window.Twitch.ext.configuration.set('broadcaster', '1', JSON.stringify({
+        ebsUrl: ebsBaseUrl,
+        obsOverlayActive: payload.obsOverlayActive
+      }));
     }
 
     updateCompanionCommand();
+    updateObsUrl();
     setStatus('Settings saved successfully!');
   } catch (err) {
     setStatus(`Save failed: ${err.message}`, true);
@@ -158,7 +215,16 @@ function init() {
   el('cfg-ebs-url').addEventListener('input', () => {
     ebsBaseUrl = (el('cfg-ebs-url').value || window.location.origin).trim().replace(/\/$/, '');
     updateCompanionCommand();
+    updateObsUrl();
   });
+  el('btn-copy-obs-url')?.addEventListener('click', copyObsUrl);
+  for (const id of ['obs-layout', 'obs-scale', 'obs-bg', 'obs-badge', 'obs-timer', 'obs-label']) {
+    el(id)?.addEventListener('change', updateObsUrl);
+  }
+  document.querySelectorAll('[data-obs-item]').forEach((chk) => {
+    chk.addEventListener('change', updateObsUrl);
+  });
+  updateObsUrl();
 
   const isLocalHost =
     window.location.hostname === 'localhost' ||
@@ -179,10 +245,14 @@ function init() {
         if (saved) {
           const parsed = JSON.parse(saved);
           if (parsed.ebsUrl) ebsBaseUrl = parsed.ebsUrl.replace(/\/$/, '');
+          if (typeof parsed.obsOverlayActive === 'boolean' && el('cfg-obs-active')) {
+            el('cfg-obs-active').checked = parsed.obsOverlayActive;
+          }
         }
       } catch {
         // ignore
       }
+      updateObsUrl();
       loadConfig();
     });
     if (isLocalHost) {

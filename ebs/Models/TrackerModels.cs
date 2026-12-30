@@ -12,6 +12,7 @@ public sealed class ChannelConfig
     [JsonPropertyName("spoilerDelayEnabled")] public bool SpoilerDelayEnabled { get; set; } = true;
     [JsonPropertyName("extraDelaySeconds")] public int ExtraDelaySeconds { get; set; }
     [JsonPropertyName("defaultTab")] public string DefaultTab { get; set; } = "overview";
+    [JsonPropertyName("obsOverlayActive")] public bool ObsOverlayActive { get; set; }
     [JsonPropertyName("updatedAtUnixMs")] public long UpdatedAtUnixMs { get; set; }
 }
 

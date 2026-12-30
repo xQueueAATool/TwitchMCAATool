@@ -82,12 +82,15 @@ export class TwitchBridge {
       this.jwtToken = auth.token || null;
       this.handlers.onAuth?.({ channelId: this.channelId, isTwitch: true });
 
-      // Load broadcaster EBS URL from Twitch Configuration Service if configured
+      // Load broadcaster settings from Twitch Configuration Service if configured
       try {
         const cfgContent = ext.configuration?.broadcaster?.content;
         if (cfgContent) {
           const parsed = JSON.parse(cfgContent);
           if (parsed.ebsUrl) this.ebsBaseUrl = parsed.ebsUrl.replace(/\/$/, '');
+          if (typeof parsed.obsOverlayActive === 'boolean') {
+            this.handlers.onConfig?.({ obsOverlayActive: parsed.obsOverlayActive });
+          }
         }
       } catch {
         // Use default ebsBaseUrl

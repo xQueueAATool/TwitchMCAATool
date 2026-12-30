@@ -1,7 +1,10 @@
 **/bin/
 **/obj/
 dist/
-extension/
+extension/local_preview.html
+extension/js/preview-app.js
+extension/item_gallery.html
+extension/js/gallery-app.js
 companion/
 tests/
 scripts/

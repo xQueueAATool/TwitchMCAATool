@@ -54,11 +54,82 @@
           </span>
         </label>
 
+        <label class="field-label" style="grid-column: 1 / -1; justify-content:center">
+          <span>
+            <input id="cfg-obs-active" type="checkbox" />
+            I'm using the OBS overlay on stream (hides duplicate pinned HUD on Twitch by default)
+          </span>
+        </label>
+
         <div style="grid-column: 1 / -1; display:flex; align-items:center; gap:10px; flex-wrap:wrap">
           <button type="submit" class="btn-primary">Save Broadcaster Settings</button>
           <span id="cfg-status" class="timer-sub"></span>
         </div>
       </form>
+    </section>
+
+    <section class="config-card">
+      <div class="section-header">
+        <span class="section-title">OBS Browser Source Overlay (YouTube Live, Twitch VODs &amp; Clips)</span>
+      </div>
+      <div class="timer-sub">
+        Add a <strong>Browser Source</strong> in OBS with the URL below so your pinned goals stay baked into <strong>Twitch VODs, Clips, YouTube Live, and YouTube Uploads</strong>. Turn on the checkbox above so live Twitch viewers don't see two copies!
+      </div>
+      <div class="form-grid">
+        <label class="field-label">
+          Layout
+          <select id="obs-layout" class="field-select">
+            <option value="row">Horizontal Row (recommended: 560 × 110)</option>
+            <option value="col">Vertical Column (recommended: 130 × 540)</option>
+          </select>
+        </label>
+        <label class="field-label">
+          Scale
+          <select id="obs-scale" class="field-select">
+            <option value="1">1.0× (Default)</option>
+            <option value="1.25">1.25×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2.0×</option>
+          </select>
+        </label>
+        <label class="field-label">
+          Background Style
+          <select id="obs-bg" class="field-select">
+            <option value="none">Transparent (Floating Icons)</option>
+            <option value="pill">Subtle Dark Pills</option>
+          </select>
+        </label>
+        <label class="field-label" style="justify-content:center; gap:6px">
+          <span><input id="obs-badge" type="checkbox" checked /> Progress Badge</span>
+          <span><input id="obs-timer" type="checkbox" checked /> Timer</span>
+          <span><input id="obs-label" type="checkbox" checked /> Labels</span>
+        </label>
+      </div>
+      <div class="field-label">
+        Tracked Items in OBS
+        <div class="obs-opt-grid" id="obs-items-grid">
+          <label class="obs-opt-check"><input type="checkbox" data-obs-item="beacon" checked /> Beacon Blocks</label>
+          <label class="obs-opt-check"><input type="checkbox" data-obs-item="debris" checked /> Debris &amp; TNT</label>
+          <label class="obs-opt-check"><input type="checkbox" data-obs-item="skulls" checked /> Wither Skulls</label>
+          <label class="obs-opt-check"><input type="checkbox" data-obs-item="shells" checked /> Nautilus Shells</label>
+          <label class="obs-opt-check"><input type="checkbox" data-obs-item="trident" checked /> Trident</label>
+          <label class="obs-opt-check"><input type="checkbox" data-obs-item="god_apple" checked /> God Apple</label>
+          <label class="obs-opt-check"><input type="checkbox" data-obs-item="hives" checked /> Bee Hives</label>
+          <label class="obs-opt-check"><input type="checkbox" data-obs-item="biomes" /> Biomes (42)</label>
+          <label class="obs-opt-check"><input type="checkbox" data-obs-item="mobs" /> Monsters (33)</label>
+          <label class="obs-opt-check"><input type="checkbox" data-obs-item="foods" /> Foods (39)</label>
+          <label class="obs-opt-check"><input type="checkbox" data-obs-item="cats" /> Cats (11)</label>
+          <label class="obs-opt-check"><input type="checkbox" data-obs-item="animals" /> Animals (19)</label>
+        </div>
+      </div>
+      <div class="field-label">
+        OBS Browser Source URL (safe to share — read-only, no secret token!)
+        <div id="obs-url-output" class="code-block"></div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+        <button id="btn-copy-obs-url" type="button" class="btn-primary">Copy OBS Browser Source URL</button>
+        <span id="obs-size-hint" class="timer-sub">Recommended OBS size: 560 × 110 px</span>
+      </div>
     </section>
 
     <section class="config-card">

@@ -37,6 +37,9 @@ async function boot() {
     },
     onConfig: (cfg) => {
       state.config = { ...state.config, ...cfg };
+      if (!state.hasExplicitHudPref && typeof cfg.obsOverlayActive === 'boolean') {
+        state.showPinnedHud = !cfg.obsOverlayActive;
+      }
       ui.render();
     },
     onConnectionChange: (connected) => {

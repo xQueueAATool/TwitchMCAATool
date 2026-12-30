@@ -19,7 +19,9 @@ $excludeRel = @(
     "local_preview.html",
     "js/preview-app.js",
     "item_gallery.html",
-    "js/gallery-app.js"
+    "js/gallery-app.js",
+    "obs_overlay.html",
+    "js/obs-app.js"
 )
 
 $baseLen = $ExtDir.TrimEnd('\','/').Length + 1

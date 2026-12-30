@@ -48,7 +48,7 @@ export class UiRenderer {
         this.render();
       } else if (action === 'toggle-pinned-hud') {
         this.state.showPinnedHud = !this.state.showPinnedHud;
-        this.state.saveHudPrefs();
+        this.state.saveHudPrefs(true);
         this.render();
       } else if (action === 'toggle-pinned-layout') {
         this.state.pinnedHudLayout = this.state.pinnedHudLayout === 'vertical' ? 'horizontal' : 'vertical';
